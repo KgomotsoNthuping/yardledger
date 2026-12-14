@@ -1,6 +1,6 @@
 # YardLedger
 
-A backend for South African backyard rentals. The planned API covers leases, rent, sub-meter electricity, payments and tenant statements. The first milestone provides a runnable ASP.NET Core host and South African calendar conversion.
+A backend for South African backyard rentals. The planned API covers leases, rent, sub-meter electricity, payments and tenant statements. The current implementation provides a runnable ASP.NET Core host and South African calendar conversion.
 
 ## Run locally
 
@@ -21,6 +21,10 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:5180/health/live'
 ```
 
 Expect HTTP 200 and `Healthy`. Stop the host with Ctrl+C. The root path has no route. Liveness verifies the HTTP process only. Database readiness and Scalar arrive in later milestones.
+
+## Continuous integration
+
+[YardLedger CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Its **Build and test** job installs the SDK from `global.json`, restores locked dependencies, builds the solution in Release and runs the unit and integration tests against that build. The job uses read-only repository access and needs no application secrets.
 
 ## Solution
 
