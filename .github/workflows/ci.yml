@@ -32,3 +32,16 @@ jobs:
 
       - name: Run unit and integration tests
         run: dotnet test YardLedger.slnx --configuration Release --no-build
+
+      - name: Build the API image and verify PostgreSQL connectivity
+        shell: bash
+        run: |
+          set -euo pipefail
+          export POSTGRES_DB=yardledger_ci POSTGRES_USER=yardledger_ci
+          POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export POSTGRES_PASSWORD
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build --detach --wait --wait-timeout 90
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:5180/health/live
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:5180/health/ready

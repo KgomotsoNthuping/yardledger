@@ -1,0 +1,14 @@
+**
+!global.json
+!Directory.Build.props
+!src/**/*.cs
+!src/**/*.csproj
+!src/**/packages.lock.json
+**/obj
+**/bin
+**/.env*
+**/.git
+**/TestResults
+**/*.pfx
+**/*.key
+**/*.pem

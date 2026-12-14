@@ -2,6 +2,11 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "Npgsql": {
+        "type": "Transitive",
+        "resolved": "10.0.3",
+        "contentHash": "7nb5YzXuvWWJxB0J8DiyL3we+X4FOctZrt0fIBnucOIaIevFEEwGQVZKtiu9olXdlNAK1eNgqSral6r/jlhI4w=="
+      },
       "yardledger.application": {
         "type": "Project",
         "dependencies": {
@@ -14,6 +19,7 @@
       "yardledger.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Npgsql": "[10.0.3, 10.0.3]",
           "YardLedger.Application": "[1.0.0, )",
           "YardLedger.Domain": "[1.0.0, )"
         }

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Npgsql" Version="[10.0.3]" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../YardLedger.Application/YardLedger.Application.csproj" />
     <ProjectReference Include="../YardLedger.Domain/YardLedger.Domain.csproj" />
   </ItemGroup>
