@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YardLedger.Api/YardLedger.Api.csproj" />
+    <Project Path="src/YardLedger.Application/YardLedger.Application.csproj" />
+    <Project Path="src/YardLedger.Domain/YardLedger.Domain.csproj" />
+    <Project Path="src/YardLedger.Infrastructure/YardLedger.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YardLedger.IntegrationTests/YardLedger.IntegrationTests.csproj" />
+    <Project Path="tests/YardLedger.UnitTests/YardLedger.UnitTests.csproj" />
+  </Folder>
+</Solution>

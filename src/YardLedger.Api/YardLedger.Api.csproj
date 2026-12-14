@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../YardLedger.Application/YardLedger.Application.csproj" />
+    <ProjectReference Include="../YardLedger.Infrastructure/YardLedger.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

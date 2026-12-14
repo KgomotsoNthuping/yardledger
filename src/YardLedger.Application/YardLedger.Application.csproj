@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../YardLedger.Domain/YardLedger.Domain.csproj" />
+  </ItemGroup>
+</Project>

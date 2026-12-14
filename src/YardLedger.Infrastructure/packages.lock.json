@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "yardledger.application": {
+        "type": "Project",
+        "dependencies": {
+          "YardLedger.Domain": "[1.0.0, )"
+        }
+      },
+      "yardledger.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}
