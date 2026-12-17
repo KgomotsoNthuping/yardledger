@@ -1,27 +1,93 @@
 # YardLedger
 
-A backend for South African backyard rentals. The API manages owned properties, units, tenants and leases; posts balanced rent, electricity and payment journals; allocates receipts; imports overlapping bank CSV statements; reviews pending bank rows; and produces dated tenant receivable statements with scoped PostgreSQL persistence. PDF statements use the same receivable projection as JSON.
+[![YardLedger CI](https://github.com/KgomotsoNthuping/yardledger/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KgomotsoNthuping/yardledger/actions/workflows/ci.yml)
 
-## Start locally
+YardLedger is a backend API for South African backyard rental management. It helps landlords manage rental properties, electricity consumption, tenant payments and financial records while maintaining an accurate, auditable ledger.
 
-Run Docker Desktop in Linux container mode. From the folder containing YardLedger.slnx, initialise the local settings. Existing populated database credentials are preserved. The helper adds the signing key needed by the private rental routes.
+The application uses ASP.NET Core, Entity Framework Core and PostgreSQL. It exposes a documented REST API through Scalar rather than a separate web frontend.
+
+## Features
+
+- **Rental management:** properties, units, tenants and leases, with protection against overlapping leases.
+- **Double-entry accounting:** balanced journals, immutable posted entries, linked reversals and monetary values stored as integer cents.
+- **Monthly rent billing:** first-day billing using the South African calendar, with safe catch-up and protection against duplicate charges.
+- **Electricity billing:** cumulative meter readings, effective-dated inclining block tariffs, tariff-period splitting and deterministic rounding.
+- **Payment allocation:** cash and EFT receipts allocated to the oldest outstanding charges first, with surplus credit preserved.
+- **Bank statement imports:** CSV ingestion, transaction deduplication across repeated and overlapping imports, and a review queue for unmatched receipts.
+- **Tenant statements:** date-range opening, running and closing receivable balances, available as JSON and paginated PDF with embedded fonts.
+- **Access control:** signed landlord tokens, owner-scoped data access, private-response caching prevention and consistent Problem Details errors.
+
+## Technology stack
+
+| Component | Technology |
+| --- | --- |
+| Language and API | C#, ASP.NET Core, .NET 10 |
+| SDK | .NET SDK 11.0.100 (pinned in `global.json`) |
+| Persistence | Entity Framework Core, Npgsql, PostgreSQL 18.6 |
+| API documentation | OpenAPI 3.0, Scalar |
+| PDF generation | PDFsharp, Liberation Sans fonts |
+| Testing | xUnit, Testcontainers, Poppler for independent PDF text verification |
+| Packaging and automation | Docker, Docker Compose, GitHub Actions |
+
+## Architecture
+
+The solution separates HTTP concerns, business rules and database persistence into four projects.
+
+| Project | Responsibility |
+| --- | --- |
+| [YardLedger.Api](src/YardLedger.Api) | REST controllers, authentication, request/response contracts, PDF rendering, error handling and billing worker |
+| [YardLedger.Application](src/YardLedger.Application) | Application interfaces, CSV parsing and application-level exceptions |
+| [YardLedger.Domain](src/YardLedger.Domain) | Rental, ledger, electricity, billing, payment and bank transaction rules |
+| [YardLedger.Infrastructure](src/YardLedger.Infrastructure) | PostgreSQL persistence, migrations, transaction handling and implementations of application interfaces |
+| [YardLedger.UnitTests](tests/YardLedger.UnitTests) | Domain and financial rule verification |
+| [YardLedger.IntegrationTests](tests/YardLedger.IntegrationTests) | HTTP, PostgreSQL, access control and financial reconciliation verification |
+
+Financial calculations use integer cents and electricity consumption uses integer watt-hours. Database constraints and transaction boundaries protect rental and ledger integrity. The JSON and PDF statement endpoints use the same financial projection.
+
+## Getting started
+
+### Prerequisites
+
+- Git.
+- Docker Desktop with Linux containers, or Docker Engine with Docker Compose v2.
+- PowerShell for the Windows setup instructions below.
+
+For building and testing outside Docker, also install the SDK specified in [global.json](global.json), the ASP.NET Core 10 runtime and Poppler (`pdftotext` on PATH).
+
+### Run locally
+
+From PowerShell:
 
 ```powershell
+git clone https://github.com/KgomotsoNthuping/yardledger.git
+cd yardledger
 .\scripts\Initialize-LocalSettings.ps1
 docker compose config --quiet
 docker compose up --build --detach --wait
 docker compose ps -a
 ```
 
-The migration service should finish with exit code 0. PostgreSQL should be healthy and the API should be running. The first build can take several minutes. Only the API is published to the host, bound to 127.0.0.1 on port 5180. PostgreSQL uses a named volume at /var/lib/postgresql for version 18.6. Stop with docker compose down to retain the volume.
+The settings helper creates or completes the local `.env` file with database credentials and a signing key without replacing existing populated settings. Keep this file private. The Docker Compose stack starts PostgreSQL, applies database migrations and starts the API. The migration service should exit successfully.
 
-## Try the API
+The API is bound to the local machine at port 5180; PostgreSQL is not exposed to the host. Database data is retained in a named volume. The first image build requires internet access for dependencies and verified PDF fonts.
 
-- [Scalar reference](http://127.0.0.1:5180/scalar/v1)
-- [OpenAPI document](http://127.0.0.1:5180/openapi/v1.json)
-- [Public API status](http://127.0.0.1:5180/api/v1/status)
+To stop the application while preserving its data:
 
-The reference and status routes are public. All rental and financial routes require a signed landlord token. A local command issues the demonstration token. Its output should be captured as shown.
+```powershell
+docker compose down
+```
+
+### API access
+
+| Endpoint | Purpose |
+| --- | --- |
+| [Scalar](http://127.0.0.1:5180/scalar/v1) | Interactive API reference |
+| [OpenAPI](http://127.0.0.1:5180/openapi/v1.json) | API contract |
+| [API status](http://127.0.0.1:5180/api/v1/status) | Public status endpoint |
+| [Liveness](http://127.0.0.1:5180/health/live) | Application health |
+| [Readiness](http://127.0.0.1:5180/health/ready) | Database and migration readiness |
+
+Rental and financial endpoints require a valid landlord token. For a controlled local demonstration, generate one with the offline token issuer:
 
 ```powershell
 $landlordId = [Guid]::NewGuid()
@@ -30,27 +96,24 @@ $headers = @{ Authorization = "Bearer $($token.Trim())" }
 Invoke-RestMethod http://127.0.0.1:5180/api/v1/properties -Headers $headers
 ```
 
-Use the token in Scalar's Bearer authentication control. Reuse the landlord ID to access the same records later. Tokens expire after one hour. The offline token is for controlled demonstrations only; password sign-in, account provisioning, refresh and individual revocation remain future account-management work. See [persistence and identity details](docs/persistence.md).
+Enter the token in Scalar's Bearer authentication control to exercise private endpoints. Tokens expire after one hour. Reuse the same landlord ID when issuing another token to access the same demonstration records. Do not publish tokens or signing keys.
 
-To create and retrieve a synthetic property, unit, tenant and lease automatically, run this helper after Compose startup.
+The [HTTP request collection](requests/YardLedger.http) provides examples for the API operations. VS Code REST Client users can use [the request environment template](requests/.env.example) to configure a private `requests/.env` file and fill in the resource IDs returned by earlier requests.
+
+## Demonstration
+
+With the local stack running, the following scripts create synthetic records and exercise core workflows:
 
 ```powershell
 .\scripts\Test-RentalFlow.ps1
-```
-
-To verify manual posting, replay, changed-source conflict, linked reversal and receivable cancellation, run the ledger helper. It creates its own synthetic rental workspace.
-
-```powershell
 .\scripts\Test-LedgerFlow.ps1
 ```
 
-See [ledger rules](docs/ledger.md) for account codes, [payment allocation](docs/payments.md) for cash, EFT and surplus credit, [bank imports](docs/bank-imports.md) for CSV format and replay behavior, and [statements](docs/statements.md) for date-range balances.
-
-The [HTTP request collection](requests/YardLedger.http) contains all current routes. For VS Code REST Client, supply the token through the Git-ignored requests/.env file using requests/.env.example. Populate the returned resource IDs locally. Scalar can also execute every operation. Follow the [synthetic HTTP walkthrough](docs/proof.md#http-walkthrough) for request order, expected balances and distinct review IDs.
+Use Scalar or the HTTP request collection to demonstrate monthly rent billing outcomes, electricity readings, bank CSV imports, pending transaction review, payment allocation and tenant statements. Synthetic CSV examples are available in [the integration test fixtures](tests/YardLedger.IntegrationTests/Fixtures).
 
 ## Build and test
 
-The SDK is pinned to 11.0.100 and the application targets net10.0. Install an ASP.NET Core 10 runtime alongside the SDK for local tests. The deployed image uses the security-patched 10.0.16 runtime. Docker must be running for PostgreSQL Testcontainers tests. Install Poppler `pdftotext` on the test machine and put it on PATH (Ubuntu: `sudo apt-get install poppler-utils`; Windows: install a trusted Poppler distribution and add its binary directory to PATH). Verify with `pdftotext -v`. This test-only dependency is installed by CI and is not included in the API image.
+Start Docker before running PostgreSQL integration tests. Install Poppler and verify that `pdftotext -v` works. Provision the checksum-verified PDF fonts before building.
 
 ```powershell
 dotnet --version
@@ -60,66 +123,43 @@ dotnet build YardLedger.slnx --configuration Release --no-restore
 dotnet test YardLedger.slnx --configuration Release --no-build
 ```
 
-GitHub Actions runs the same checks and then builds and starts the Compose stack, reruns migrations and verifies the actual API before and after two restarts. CI creates and masks its temporary credentials and removes its own stack and volume afterward.
+On Linux, use `bash scripts/Initialize-PdfFonts.sh` instead of the PowerShell font helper.
 
-## Hosted deployment
+The [CI workflow](.github/workflows/ci.yml) checks dependency locks, builds the solution, executes tests, builds the Docker image and verifies PostgreSQL connectivity and persistence across two API restarts. Temporary CI credentials are masked and its isolated stack is removed after verification.
 
-Follow the [deployment and verification runbook](docs/deployment.md) for certificate-verified PostgreSQL, migration release jobs, HTTPS, Scalar, upload boundaries, PDF inspection and restart proof. It includes a synthetic-only Python smoke probe used by CI. No hosted URL is claimed until the deployment evidence is recorded.
+The successful [CI run on 17 December 2026](https://github.com/KgomotsoNthuping/yardledger/actions/runs/50037493419) recorded 73 unit tests and 140 integration tests passing (213 total), together with the Docker deployment smoke checks.
 
-## Health and API errors
+### Financial and security proof
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:5180/health/live
-Invoke-RestMethod http://127.0.0.1:5180/health/ready
-```
+| Requirement | Executable evidence |
+| --- | --- |
+| Rent billing is idempotent, including concurrent billing and vacant units | [RentBillingTests](tests/YardLedger.IntegrationTests/RentBillingTests.cs), [BillingRecoveryTests](tests/YardLedger.IntegrationTests/BillingRecoveryTests.cs) |
+| Overlapping and repeated bank imports do not duplicate transactions; review decisions remain consistent | [BankImportTests](tests/YardLedger.IntegrationTests/BankImportTests.cs) |
+| Tariff changes split electricity consumption correctly | [TariffHandCalculationTests](tests/YardLedger.UnitTests/Electricity/TariffHandCalculationTests.cs), [ElectricityPersistenceTests](tests/YardLedger.IntegrationTests/ElectricityPersistenceTests.cs) |
+| Tenant balances reconcile with independent database totals and PDF statements agree with JSON | [TenantStatementReconciliationTests](tests/YardLedger.IntegrationTests/TenantStatementReconciliationTests.cs) |
+| Payments allocate oldest charges first and conserve surplus credit | [PaymentAllocationTests](tests/YardLedger.IntegrationTests/PaymentAllocationTests.cs) |
+| Journals balance, preserve posting integrity and support linked reversals | [LedgerPersistenceTests](tests/YardLedger.IntegrationTests/LedgerPersistenceTests.cs), [ReversalProofTests](tests/YardLedger.IntegrationTests/ReversalProofTests.cs) |
+| PDF statements paginate and contain embedded fonts | [TenantStatementPdfTests](tests/YardLedger.IntegrationTests/TenantStatementPdfTests.cs), [TenantStatementTests](tests/YardLedger.IntegrationTests/TenantStatementTests.cs) |
+| Cross-landlord reads and writes are denied without changing financial data | [FinancialAccessTests](tests/YardLedger.IntegrationTests/FinancialAccessTests.cs), [RentalAccessTests](tests/YardLedger.IntegrationTests/RentalAccessTests.cs) |
+| Errors avoid exposing sensitive inputs and the API contract remains consistent | [ApiErrorTests](tests/YardLedger.IntegrationTests/ApiErrorTests.cs), [OpenApiTests](tests/YardLedger.IntegrationTests/OpenApiTests.cs) |
 
-Both return Healthy when startup is complete. Readiness returns 503 while PostgreSQL is unavailable or migrations remain pending. Liveness stays independent of the database. After a temporary database outage, readiness recovers without an API restart.
+## Security and privacy
 
-Errors use application/problem+json and a correlationId matching the X-Correlation-ID response header. Validation and database errors do not expose raw inputs or database details. See the [error contract](docs/api-errors.md).
+Private operations are scoped to the authenticated landlord. The API validates signed tokens, avoids caching private responses and returns `application/problem+json` errors with a correlation identifier. Application logging is configured to avoid exposing personal and financial information. Database credentials and signing keys are provided at runtime rather than stored in source code.
 
-## Proof
+The token issuer supports controlled demonstrations; production account registration, password sign-in, token refresh and individual token revocation are not implemented. Use synthetic data for public demonstrations.
 
-The [financial proof runbook](docs/proof.md) maps the four capstone reference cases to their exact test methods and expected integer-cent results, with targeted execution commands and a separate HTTP walkthrough. Expected assertions are not a report of a new passing run.
+## Deployment
 
-| Behaviour | Evidence |
-|---|---|
-| Every seeded tenant reconciles to independent PostgreSQL receivable totals and the downloaded PDF agrees with JSON across date ranges | [Statement reconciliation proof](tests/YardLedger.IntegrationTests/TenantStatementReconciliationTests.cs) |
-| PDF statements paginate and use embedded fonts with landlord-only access | [PDF renderer proofs](tests/YardLedger.IntegrationTests/TenantStatementPdfTests.cs) and [statement HTTP proof](tests/YardLedger.IntegrationTests/TenantStatementTests.cs) |
-| Dated statements preserve opening balances and running receivables through rent, payments and reversals | [Statement PostgreSQL proofs](tests/YardLedger.IntegrationTests/TenantStatementTests.cs) and [domain rules](tests/YardLedger.UnitTests/Ledger/TenantStatementTests.cs) |
-| Pending bank rows require one authorised posting or dismissal; replays preserve the decision and concurrent reviewers cannot duplicate receipts | [Bank review PostgreSQL proofs](tests/YardLedger.IntegrationTests/BankImportTests.cs) and [decision rules](tests/YardLedger.UnitTests/Banking/BankReviewDecisionTests.cs) |
-| Reordered and concurrent overlapping CSV statements post each bank ID once while preserving distinct same-day lookalike receipts and unmatched rows | [Bank import PostgreSQL proofs](tests/YardLedger.IntegrationTests/BankImportTests.cs) and [quoted CSV proofs](tests/YardLedger.UnitTests/Banking/BankCsvParserTests.cs) |
-| Cash and EFT payments allocate oldest charges, conserve partial and surplus amounts and serialize concurrent posting | [Payment allocation and database proofs](tests/YardLedger.IntegrationTests/PaymentAllocationTests.cs) |
-| July tariff split, residual Wh and rounding match hand calculations | [Hand calculation proofs](tests/YardLedger.UnitTests/Electricity/TariffHandCalculationTests.cs) and [two-reading PostgreSQL proof](tests/YardLedger.IntegrationTests/ElectricityPersistenceTests.cs) |
-| Tariff versions and cumulative readings produce a single scoped electricity journal | [Electricity persistence tests](tests/YardLedger.IntegrationTests/ElectricityPersistenceTests.cs) |
-| Wh conservation, block carry-forward and cent rounding | [Calculator tests](tests/YardLedger.UnitTests/Electricity/ElectricityPricerTests.cs) |
-| Concurrent stale billing, interrupted posting and South African midnight recover safely | [Billing recovery proofs](tests/YardLedger.IntegrationTests/BillingRecoveryTests.cs) |
-| July reference case: three eligible leases total 630000 cents, a vacant unit is not charged, and concurrent runs/replay cannot add rent | [July reference test](tests/YardLedger.IntegrationTests/RentBillingTests.cs) |
-| Rent catch-up bills first-day eligible leases once across independent contexts | [Billing proof](tests/YardLedger.IntegrationTests/RentBillingTests.cs) |
-| Linked reversals preserve originals, mirror every entry and resist concurrent duplicates | [Reversal and independent reconciliation proofs](tests/YardLedger.IntegrationTests/ReversalProofTests.cs) |
-| Complete journals balance, use exact cents and reject overflow | [Journal rules](tests/YardLedger.UnitTests/Ledger/JournalTests.cs) |
-| PostgreSQL rolls back partial postings and prevents edits or later entries | [Ledger database proofs](tests/YardLedger.IntegrationTests/LedgerPersistenceTests.cs) |
-| Concurrent stale posters produce one journal and identical replay returns it | [Posting concurrency proof](tests/YardLedger.IntegrationTests/LedgerPersistenceTests.cs) |
-| Tenant receivables include only account 1100 and preserve overpayments | [Receivable and API proofs](tests/YardLedger.IntegrationTests/LedgerPersistenceTests.cs) |
-| Owned records persist across application instances and foreign IDs return 404 | [Persistence tests](tests/YardLedger.IntegrationTests/RentalPersistenceTests.cs) |
-| PostgreSQL permits one of two concurrent overlapping leases | [Stale-context and HTTP concurrency tests](tests/YardLedger.IntegrationTests/RentalPersistenceTests.cs) |
-| Every private operation requires valid landlord tokens; foreign financial reads and writes return 404 without mutation | [Financial access tests](tests/YardLedger.IntegrationTests/FinancialAccessTests.cs) and [rental access tests](tests/YardLedger.IntegrationTests/RentalAccessTests.cs) |
-| Bank CSV file limits and private response/error handling | [Financial access tests](tests/YardLedger.IntegrationTests/FinancialAccessTests.cs) |
-| Domain rules preserve exact cents and inclusive dates | [Domain tests](tests/YardLedger.UnitTests/Rentals) |
-| API documentation matches the committed contract | [OpenAPI tests](tests/YardLedger.IntegrationTests/OpenApiTests.cs) |
-| Responses and application logs omit sensitive input | [API error tests](tests/YardLedger.IntegrationTests/ApiErrorTests.cs) |
+The [Dockerfile](Dockerfile) packages the API using a multi-stage build. The [Compose configuration](compose.yaml) demonstrates the API, PostgreSQL and migration services. A public deployment requires an HTTPS endpoint, persistent PostgreSQL storage, private runtime credentials, migration execution and appropriate access controls. The database configuration supports certificate-verified TLS via `Database__RequireTls=true`.
 
-The new PDF, reconciliation, landlord access and July reference proofs in recovered milestones 19–23 and the hosted proof in milestone 22 are implemented but await fresh runtime validation; see [handover](docs/handover.md).
+The [deployment verification script](scripts/Verify-HostedApi.py) exercises health endpoints, imports, PDF output and restart persistence with synthetic data. The successful CI deployment is an isolated Docker verification, not evidence of a public hosting service. A public API URL will be provided after hosting is verified.
 
-- [Rental model](docs/rental-model.md)
-- [Ledger model and delivery verification](docs/ledger.md)
-- [Monthly rent billing](docs/billing.md)
-- [Electricity pricing](docs/electricity.md)
-- [Persistence, migrations and demonstration identity](docs/persistence.md)
-- [OpenAPI updates](docs/openapi.md)
-- [Decision 001: rental integrity](docs/decisions/001-rental-integrity.md)
-- [Decision 002: immutable ledger](docs/decisions/002-ledger-posting.md)
-- [Decision 003: tariff calculation](docs/decisions/003-electricity-pricing.md)
-- [Decision 004: bank import identity](docs/decisions/004-bank-import-identity.md)
-- [Decision 005: billing and allocation](docs/decisions/005-billing-and-allocation.md)
+## Repository resources
+
+- [OpenAPI contract](openapi/v1.json)
+- [HTTP requests](requests/YardLedger.http)
+- [API error contract](docs/api-errors.md)
 - [AI use log](docs/ai-log.md)
-- [Current handover](docs/handover.md)
+- [PDFsharp licence notice](src/YardLedger.Api/Licenses/PDFsharp.txt)
+- [GitHub Actions](https://github.com/KgomotsoNthuping/yardledger/actions)
