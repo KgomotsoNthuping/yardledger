@@ -153,7 +153,7 @@ public sealed class LedgerPersistenceTests(PostgresFixture postgres)
     [InlineData("DELETE FROM journal_entries WHERE journal_id = @id")]
     [InlineData("INSERT INTO journal_entries (journal_id, landlord_id, line_number, account, debit_cents, credit_cents) SELECT id, landlord_id, 3, 1000, 1, 0 FROM journals WHERE id = @id")]
     [InlineData("TRUNCATE journal_entries")]
-    [InlineData("TRUNCATE journals, journal_entries, rent_charges, electricity_charges, meter_usage_days, payments, payment_allocations, bank_transactions")]
+    [InlineData("TRUNCATE journals, journal_entries, rent_charges, electricity_charges, meter_usage_days, payments, payment_allocations, bank_transactions, bank_review_decisions")]
     public async Task PostgreSQL_rejects_changes_and_late_additions_to_posted_journals(string sql)
     {
         var owner = Guid.NewGuid();

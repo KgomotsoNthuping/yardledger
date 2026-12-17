@@ -44,6 +44,7 @@ builder.Services.AddScoped<IElectricityStore, ElectricityStore>();
 builder.Services.AddScoped<PaymentStore>();
 builder.Services.AddScoped<IPaymentStore>(services => services.GetRequiredService<PaymentStore>());
 builder.Services.AddScoped<IBankImportStore, BankImportStore>();
+builder.Services.AddScoped<IBankReviewStore, BankReviewStore>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHostedService<RentBillingWorker>();
 builder.Services.AddOptions<AuthSettings>().BindConfiguration("Auth")

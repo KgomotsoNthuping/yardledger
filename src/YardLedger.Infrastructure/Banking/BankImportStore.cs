@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using YardLedger.Application.Banking;
 using YardLedger.Application.Exceptions;
 using YardLedger.Application.Rentals;
@@ -35,7 +34,7 @@ public sealed class BankImportStore(RentalDbContext database, ILandlordContext l
         if (fileHash.Length != 64 || fileHash.Any(x => !char.IsAsciiHexDigit(x)))
             throw new DomainValidationException("The bank CSV is invalid.");
         await using var transaction = await database.Database.BeginTransactionAsync(token);
-        await LockLandlord(transaction, token);
+        await BankOwnerLock.LockAsync(database, transaction, landlord.LandlordId, token);
         if (!await database.BankAccounts.AnyAsync(x => x.Id == accountId, token))
             throw new ResourceNotFoundException();
 
@@ -83,13 +82,4 @@ public sealed class BankImportStore(RentalDbContext database, ILandlordContext l
         return new(posted, replayed, pending);
     }
 
-    private async Task LockLandlord(IDbContextTransaction transaction, CancellationToken token)
-    {
-        await using var command = database.Database.GetDbConnection().CreateCommand();
-        command.Transaction = transaction.GetDbTransaction();
-        command.CommandText = "SELECT pg_advisory_xact_lock(hashtextextended(@owner, 0))";
-        var parameter = command.CreateParameter(); parameter.ParameterName = "owner";
-        parameter.Value = landlord.LandlordId.ToString("N"); command.Parameters.Add(parameter);
-        await command.ExecuteScalarAsync(token);
-    }
 }

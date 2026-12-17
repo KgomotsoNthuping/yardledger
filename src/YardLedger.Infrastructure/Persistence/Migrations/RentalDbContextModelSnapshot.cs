@@ -47,6 +47,48 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("YardLedger.Domain.Banking.BankReviewDecision", b =>
+                {
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<Guid>("BankTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bank_transaction_id");
+
+                    b.Property<int>("Action")
+                        .HasColumnType("integer")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("DecidedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at_utc");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<int?>("Reason")
+                        .HasColumnType("integer")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("LandlordId", "BankTransactionId");
+
+                    b.HasIndex("LandlordId", "TenantId", "PaymentId");
+
+                    b.ToTable("bank_review_decisions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bank_review_decisions_action", "(action = 1 AND tenant_id IS NOT NULL AND payment_id IS NOT NULL AND reason IS NULL) OR (action = 2 AND tenant_id IS NULL AND payment_id IS NULL AND reason IN (1, 2, 3))");
+
+                            t.HasCheckConstraint("ck_bank_review_decisions_date", "decided_at_utc > TIMESTAMPTZ '0001-01-01 00:00:00+00'");
+                        });
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Banking.BankTransaction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -109,7 +151,7 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                     b.ToTable("bank_transactions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_bank_transactions_status", "(status = 1 AND tenant_id IS NULL AND payment_id IS NULL) OR (status = 2 AND tenant_id IS NOT NULL AND payment_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_bank_transactions_status", "(status IN (1, 3) AND tenant_id IS NULL AND payment_id IS NULL) OR (status = 2 AND tenant_id IS NOT NULL AND payment_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_bank_transactions_values", "posted_date > DATE '0001-01-01' AND amount_cents > 0 AND btrim(transaction_id) <> '' AND length(transaction_id) <= 160 AND length(reference) <= 256 AND ((has_bank_id AND transaction_id NOT LIKE 'MISSING:%') OR (NOT has_bank_id AND transaction_id LIKE 'MISSING:%'))");
                         });
@@ -679,6 +721,22 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_tenants_reference", "payment_reference ~ '^[A-Z0-9][A-Z0-9-]{0,39}$'");
                         });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Banking.BankReviewDecision", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Banking.BankTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "BankTransactionId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "TenantId", "PaymentId")
+                        .HasPrincipalKey("LandlordId", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Banking.BankTransaction", b =>

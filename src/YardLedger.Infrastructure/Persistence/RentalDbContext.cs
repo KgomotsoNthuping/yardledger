@@ -29,6 +29,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
     public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
     public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
     public DbSet<BankTransaction> BankTransactions => Set<BankTransaction>();
+    public DbSet<BankReviewDecision> BankReviewDecisions => Set<BankReviewDecision>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -52,6 +53,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
         modelBuilder.Entity<PaymentAllocation>().HasQueryFilter(x => x.LandlordId == _landlordId);
         modelBuilder.Entity<BankAccount>().HasQueryFilter(x => x.LandlordId == _landlordId);
         modelBuilder.Entity<BankTransaction>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<BankReviewDecision>().HasQueryFilter(x => x.LandlordId == _landlordId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -70,7 +72,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
     {
         foreach (var entry in ChangeTracker.Entries().Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
-            if ((entry.Entity is Journal or JournalEntry or RentCharge or Tariff or MeterReading or ElectricityCharge or MeterUsageDay or Payment or PaymentAllocation or BankAccount) &&
+            if ((entry.Entity is Journal or JournalEntry or RentCharge or Tariff or MeterReading or ElectricityCharge or MeterUsageDay or Payment or PaymentAllocation or BankAccount or BankReviewDecision) &&
                 (entry.State is EntityState.Modified or EntityState.Deleted))
                 throw new DomainConflictException("Posted journals are immutable.");
             var owner = entry.Metadata.FindProperty("LandlordId");

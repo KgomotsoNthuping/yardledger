@@ -10,6 +10,7 @@
 @readingId = 00000000-0000-0000-0000-000000000000
 @paymentId = 00000000-0000-0000-0000-000000000000
 @bankAccountId = 00000000-0000-0000-0000-000000000000
+@bankTransactionId = 00000000-0000-0000-0000-000000000000
 
 
 ### Public API status
@@ -239,3 +240,32 @@ Content-Type: text/csv
 transactionId,postedDate,amountCents,reference
 TX-SAMPLE-001,2026-07-22,10000,YL-001
 --YardLedgerCsvBoundary--
+
+### List pending bank entries, oldest first
+GET {{baseUrl}}/api/v1/bank-accounts/{{bankAccountId}}/transactions/pending?offset=0&limit=50
+Authorization: Bearer {{token}}
+
+### Inspect a bank entry and its decision
+GET {{baseUrl}}/api/v1/bank-accounts/{{bankAccountId}}/transactions/{{bankTransactionId}}
+Authorization: Bearer {{token}}
+
+### Post the inspected receipt to an owned tenant (action 1)
+POST {{baseUrl}}/api/v1/bank-accounts/{{bankAccountId}}/transactions/{{bankTransactionId}}/resolution
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "action": 1,
+  "tenantId": "{{tenantId}}",
+  "confirmUnidentified": false
+}
+
+### Dismiss a non-receipt (action 2; reasons 1 non-tenant, 2 duplicate evidence, 3 other)
+POST {{baseUrl}}/api/v1/bank-accounts/{{bankAccountId}}/transactions/{{bankTransactionId}}/resolution
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "action": 2,
+  "reason": 1
+}

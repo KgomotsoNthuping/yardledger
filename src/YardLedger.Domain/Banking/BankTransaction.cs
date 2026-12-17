@@ -3,7 +3,7 @@ using YardLedger.Domain.Payments;
 
 namespace YardLedger.Domain.Banking;
 
-public enum BankTransactionStatus { Pending = 1, Posted = 2 }
+public enum BankTransactionStatus { Pending = 1, Posted = 2, Dismissed = 3 }
 
 public sealed class BankTransaction
 {
@@ -42,5 +42,12 @@ public sealed class BankTransaction
             payment.Method != PaymentMethod.Eft || payment.Date != PostedDate || payment.AmountCents != AmountCents)
             throw new DomainValidationException("The pending bank transaction cannot be resolved with this payment.");
         TenantId = payment.TenantId; PaymentId = payment.Id; Status = BankTransactionStatus.Posted;
+    }
+
+    public void Dismiss()
+    {
+        if (Status != BankTransactionStatus.Pending)
+            throw new DomainValidationException("Only a pending bank transaction can be dismissed.");
+        Status = BankTransactionStatus.Dismissed;
     }
 }
