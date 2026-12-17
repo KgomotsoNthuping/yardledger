@@ -1,9 +1,21 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Options;
+using YardLedger.Api.Errors;
 using YardLedger.Api.Health;
+using YardLedger.Api.Middleware;
 using YardLedger.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.None);
+builder.Logging.AddFilter("Npgsql", LogLevel.None);
+
+builder.Services.AddControllers();
+builder.Services.AddTransient<ProblemDetailsFactory, ApiProblemDetailsFactory>();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddOptions<PostgresSettings>()
     .BindConfiguration("Database")
@@ -21,6 +33,21 @@ builder.Services.AddHealthChecks()
     .AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"], timeout: TimeSpan.FromSeconds(5));
 
 var app = builder.Build();
+
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    SuppressDiagnosticsCallback = _ => true
+});
+app.UseStatusCodePages(async statusContext =>
+{
+    var context = statusContext.HttpContext;
+    var problems = context.RequestServices.GetRequiredService<ProblemDetailsFactory>();
+    await context.Response.WriteAsJsonAsync(problems.CreateProblemDetails(context, context.Response.StatusCode),
+        options: null, contentType: "application/problem+json", cancellationToken: context.RequestAborted);
+});
+
+app.MapControllers();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
