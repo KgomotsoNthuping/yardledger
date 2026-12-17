@@ -119,8 +119,6 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LandlordId", "PreviousReadingId");
 
-                    b.HasIndex("LandlordId", "TenantId");
-
                     b.HasIndex("LandlordId", "UnitId");
 
                     b.ToTable("electricity_charges", null, t =>
@@ -279,7 +277,7 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_journals_identifiers", "id <> '00000000-0000-0000-0000-000000000000'::uuid AND landlord_id <> '00000000-0000-0000-0000-000000000000'::uuid AND source_id <> '00000000-0000-0000-0000-000000000000'::uuid");
 
-                            t.HasCheckConstraint("ck_journals_source", "(source_type IN ('manual', 'rent', 'electricity') AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
+                            t.HasCheckConstraint("ck_journals_source", "(source_type IN ('manual', 'rent', 'electricity', 'payment') AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
                         });
                 });
 
@@ -320,6 +318,101 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_journal_entries_amount", "(debit_cents > 0 AND credit_cents = 0) OR (credit_cents > 0 AND debit_cents = 0)");
 
                             t.HasCheckConstraint("ck_journal_entries_line", "line_number BETWEEN 1 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Payments.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("payment_date");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("journal_id");
+
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<int>("Method")
+                        .HasColumnType("integer")
+                        .HasColumnName("method");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("LandlordId", "Id");
+
+                    b.HasIndex("LandlordId", "JournalId")
+                        .IsUnique();
+
+                    b.ToTable("payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amount", "amount_cents > 0");
+
+                            t.HasCheckConstraint("ck_payments_method", "method IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Payments.PaymentAllocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<Guid?>("ElectricityChargeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("electricity_charge_id");
+
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<Guid?>("RentChargeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rent_charge_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LandlordId", "PaymentId", "ElectricityChargeId")
+                        .IsUnique();
+
+                    b.HasIndex("LandlordId", "PaymentId", "RentChargeId")
+                        .IsUnique();
+
+                    b.HasIndex("LandlordId", "TenantId", "ElectricityChargeId");
+
+                    b.HasIndex("LandlordId", "TenantId", "PaymentId");
+
+                    b.HasIndex("LandlordId", "TenantId", "RentChargeId");
+
+                    b.ToTable("payment_allocations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_allocations_amount", "amount_cents > 0");
+
+                            t.HasCheckConstraint("ck_payment_allocations_target", "(rent_charge_id IS NULL) <> (electricity_charge_id IS NULL)");
                         });
                 });
 
@@ -594,6 +687,45 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("LandlordId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Payments.Payment", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Ledger.Journal", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "JournalId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Rentals.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "TenantId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Payments.PaymentAllocation", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Electricity.ElectricityCharge", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "TenantId", "ElectricityChargeId")
+                        .HasPrincipalKey("LandlordId", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("YardLedger.Domain.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "TenantId", "PaymentId")
+                        .HasPrincipalKey("LandlordId", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Billing.RentCharge", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "TenantId", "RentChargeId")
+                        .HasPrincipalKey("LandlordId", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Rentals.Lease", b =>

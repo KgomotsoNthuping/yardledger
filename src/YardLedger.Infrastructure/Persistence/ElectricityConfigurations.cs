@@ -50,6 +50,7 @@ internal sealed class ElectricityChargeConfiguration : IEntityTypeConfiguration<
             "usage_wh > 0 AND amount_cents > 0 AND previous_reading_id <> current_reading_id"));
         entity.HasKey(x => x.Id);
         entity.HasAlternateKey(x => new { x.LandlordId, x.Id });
+        entity.HasAlternateKey(x => new { x.LandlordId, x.TenantId, x.Id });
         entity.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         entity.Property(x => x.LandlordId).HasColumnName("landlord_id");
         entity.Property(x => x.UnitId).HasColumnName("unit_id");

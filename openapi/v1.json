@@ -45,7 +45,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -65,7 +65,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -85,7 +85,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -105,7 +105,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -125,7 +125,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -145,7 +145,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -170,7 +170,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -218,7 +218,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -238,7 +238,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -258,7 +258,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -278,7 +278,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -298,7 +298,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -318,7 +318,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -362,7 +362,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -421,7 +421,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -441,7 +441,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -461,7 +461,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -481,7 +481,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -501,7 +501,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -521,7 +521,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -565,7 +565,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -593,7 +593,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -613,7 +613,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -633,7 +633,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -653,7 +653,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -673,7 +673,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -693,7 +693,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -721,7 +721,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       },
@@ -767,7 +767,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -787,7 +787,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -807,7 +807,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -827,7 +827,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -847,7 +847,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -867,7 +867,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -892,7 +892,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -931,7 +931,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -951,7 +951,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -971,7 +971,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -991,7 +991,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -1011,7 +1011,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -1031,7 +1031,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -1056,7 +1056,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -1095,7 +1095,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -1115,7 +1115,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -1135,7 +1135,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -1155,7 +1155,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -1175,7 +1175,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -1195,7 +1195,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -1223,7 +1223,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       },
@@ -1280,7 +1280,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -1300,7 +1300,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -1320,7 +1320,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -1340,7 +1340,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -1360,7 +1360,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -1380,7 +1380,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -1424,7 +1424,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -1472,7 +1472,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -1492,7 +1492,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -1512,7 +1512,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -1532,7 +1532,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -1552,7 +1552,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -1572,7 +1572,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -1597,7 +1597,383 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/payments/{id}": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/payments": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": { }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Server-generated identifier for tracing this request.",
+                "schema": {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
           }
         ]
       }
@@ -1625,7 +2001,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -1645,7 +2021,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -1665,7 +2041,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -1685,7 +2061,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -1705,7 +2081,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -1725,7 +2101,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -1753,7 +2129,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       },
@@ -1799,7 +2175,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -1819,7 +2195,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -1839,7 +2215,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -1859,7 +2235,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -1879,7 +2255,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -1899,7 +2275,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -1924,7 +2300,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -1963,7 +2339,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -1983,7 +2359,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -2003,7 +2379,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -2023,7 +2399,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -2043,7 +2419,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -2063,7 +2439,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -2088,7 +2464,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -2127,7 +2503,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -2147,7 +2523,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -2167,7 +2543,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -2187,7 +2563,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -2207,7 +2583,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -2227,7 +2603,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -2255,7 +2631,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       },
@@ -2312,7 +2688,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -2332,7 +2708,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -2352,7 +2728,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -2372,7 +2748,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -2392,7 +2768,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -2412,7 +2788,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -2437,7 +2813,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -2476,7 +2852,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -2496,7 +2872,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -2516,7 +2892,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -2536,7 +2912,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -2556,7 +2932,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -2576,7 +2952,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -2601,7 +2977,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -2650,7 +3026,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           }
         }
@@ -2679,7 +3055,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -2699,7 +3075,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -2719,7 +3095,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -2739,7 +3115,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -2759,7 +3135,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -2779,7 +3155,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -2807,7 +3183,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       },
@@ -2853,7 +3229,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -2873,7 +3249,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -2893,7 +3269,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -2913,7 +3289,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -2933,7 +3309,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -2953,7 +3329,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -2978,7 +3354,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -3017,7 +3393,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -3037,7 +3413,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -3057,7 +3433,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -3077,7 +3453,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -3097,7 +3473,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -3117,7 +3493,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -3142,7 +3518,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -3170,7 +3546,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -3190,7 +3566,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -3210,7 +3586,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -3230,7 +3606,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -3250,7 +3626,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -3270,7 +3646,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -3298,7 +3674,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       },
@@ -3344,7 +3720,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -3364,7 +3740,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -3384,7 +3760,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -3404,7 +3780,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -3424,7 +3800,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -3444,7 +3820,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "201": {
@@ -3469,7 +3845,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -3508,7 +3884,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -3528,7 +3904,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -3548,7 +3924,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -3568,7 +3944,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -3588,7 +3964,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -3608,7 +3984,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -3633,7 +4009,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -3672,7 +4048,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "401": {
@@ -3692,7 +4068,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "403": {
@@ -3712,7 +4088,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "404": {
@@ -3732,7 +4108,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "409": {
@@ -3752,7 +4128,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "500": {
@@ -3772,7 +4148,7 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
-              "application/json": {}
+              "application/json": { }
             }
           },
           "200": {
@@ -3797,7 +4173,7 @@
         },
         "security": [
           {
-            "Bearer": []
+            "Bearer": [ ]
           }
         ]
       }
@@ -3873,6 +4249,41 @@
               }
             ],
             "format": "int64"
+          }
+        }
+      },
+      "CreatePaymentRequest": {
+        "required": [
+          "sourceId",
+          "date",
+          "method"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountCents": {
+            "maximum": 9223372036854776000,
+            "minimum": 1,
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "format": "int64"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
           }
         }
       },
@@ -4217,6 +4628,100 @@
       },
       "LedgerAccount": {
         "type": "integer"
+      },
+      "PaymentAllocationResponse": {
+        "required": [
+          "rentChargeId",
+          "electricityChargeId",
+          "amountCents"
+        ],
+        "type": "object",
+        "properties": {
+          "rentChargeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "electricityChargeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "amountCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "PaymentMethod": {
+        "type": "integer"
+      },
+      "PaymentResponse": {
+        "required": [
+          "id",
+          "tenantId",
+          "date",
+          "amountCents",
+          "method",
+          "unallocatedCents",
+          "allocations"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "format": "int64"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "unallocatedCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "format": "int64"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationResponse"
+            }
+          }
+        }
       },
       "PostJournalRequest": {
         "required": [
@@ -4565,6 +5070,9 @@
     },
     {
       "name": "Electricity"
+    },
+    {
+      "name": "Payments"
     },
     {
       "name": "Properties"

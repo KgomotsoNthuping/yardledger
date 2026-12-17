@@ -178,7 +178,7 @@ public sealed class RentalPersistenceTests(PostgresFixture postgres)
         await database.Database.MigrateAsync();
         await database.Database.MigrateAsync();
         Assert.False(database.Database.HasPendingModelChanges());
-        Assert.Equal(5, (await database.Database.GetAppliedMigrationsAsync()).Count());
+        Assert.Equal(6, (await database.Database.GetAppliedMigrationsAsync()).Count());
     }
 
     private ErrorApplication Application() => new(includeProbes: false, connectionString: postgres.ConnectionString);

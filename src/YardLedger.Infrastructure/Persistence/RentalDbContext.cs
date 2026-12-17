@@ -5,6 +5,7 @@ using YardLedger.Domain.Rentals;
 using YardLedger.Domain.Ledger;
 using YardLedger.Domain.Billing;
 using YardLedger.Domain.Electricity;
+using YardLedger.Domain.Payments;
 
 namespace YardLedger.Infrastructure.Persistence;
 
@@ -23,6 +24,8 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
     public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
     public DbSet<ElectricityCharge> ElectricityCharges => Set<ElectricityCharge>();
     public DbSet<MeterUsageDay> MeterUsageDays => Set<MeterUsageDay>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,6 +45,8 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
         modelBuilder.Entity<MeterReading>().HasQueryFilter(x => x.LandlordId == _landlordId);
         modelBuilder.Entity<ElectricityCharge>().HasQueryFilter(x => x.LandlordId == _landlordId);
         modelBuilder.Entity<MeterUsageDay>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<Payment>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<PaymentAllocation>().HasQueryFilter(x => x.LandlordId == _landlordId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -60,7 +65,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
     {
         foreach (var entry in ChangeTracker.Entries().Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
-            if ((entry.Entity is Journal or JournalEntry or RentCharge or Tariff or MeterReading or ElectricityCharge or MeterUsageDay) &&
+            if ((entry.Entity is Journal or JournalEntry or RentCharge or Tariff or MeterReading or ElectricityCharge or MeterUsageDay or Payment or PaymentAllocation) &&
                 (entry.State is EntityState.Modified or EntityState.Deleted))
                 throw new DomainConflictException("Posted journals are immutable.");
             var owner = entry.Metadata.FindProperty("LandlordId");

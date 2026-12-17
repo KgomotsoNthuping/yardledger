@@ -16,6 +16,7 @@ internal sealed class RentChargeConfiguration : IEntityTypeConfiguration<RentCha
             table.HasCheckConstraint("ck_rent_charges_amount", "amount_cents > 0");
         });
         entity.HasKey(x => x.Id);
+        entity.HasAlternateKey(x => new { x.LandlordId, x.TenantId, x.Id });
         entity.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         entity.Property(x => x.LandlordId).HasColumnName("landlord_id");
         entity.Property(x => x.LeaseId).HasColumnName("lease_id");

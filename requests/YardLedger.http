@@ -8,6 +8,7 @@
 @journalId = 00000000-0000-0000-0000-000000000000
 @tariffId = 00000000-0000-0000-0000-000000000000
 @readingId = 00000000-0000-0000-0000-000000000000
+@paymentId = 00000000-0000-0000-0000-000000000000
 
 
 ### Public API status
@@ -190,4 +191,20 @@ Authorization: Bearer {{token}}
 
 ### Get a reading and its posted charge
 GET {{baseUrl}}/api/v1/units/{{unitId}}/readings/{{readingId}}
+Authorization: Bearer {{token}}
+
+### Record a cash payment, using a new source ID for every distinct receipt
+POST {{baseUrl}}/api/v1/tenants/{{tenantId}}/payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sourceId": "22222222-2222-2222-2222-222222222222",
+  "date": "2026-07-21",
+  "amountCents": 10000,
+  "method": 1
+}
+
+### Retrieve payment and allocations (method 1 = cash, 2 = EFT)
+GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/payments/{{paymentId}}
 Authorization: Bearer {{token}}
