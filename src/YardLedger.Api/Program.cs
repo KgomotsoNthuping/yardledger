@@ -24,6 +24,8 @@ using YardLedger.Application.Electricity;
 using YardLedger.Infrastructure.Electricity;
 using YardLedger.Application.Payments;
 using YardLedger.Infrastructure.Payments;
+using YardLedger.Application.Banking;
+using YardLedger.Infrastructure.Banking;
 
 var migrationMode = args.Length == 1 && args[0] == "--migrate";
 var tokenMode = args.Length == 2 && args[0] == "--issue-demo-token";
@@ -39,7 +41,9 @@ builder.Services.AddScoped<IRentalStore, RentalStore>();
 builder.Services.AddScoped<IJournalStore, JournalStore>();
 builder.Services.AddScoped<RentBillingService>();
 builder.Services.AddScoped<IElectricityStore, ElectricityStore>();
-builder.Services.AddScoped<IPaymentStore, PaymentStore>();
+builder.Services.AddScoped<PaymentStore>();
+builder.Services.AddScoped<IPaymentStore>(services => services.GetRequiredService<PaymentStore>());
+builder.Services.AddScoped<IBankImportStore, BankImportStore>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHostedService<RentBillingWorker>();
 builder.Services.AddOptions<AuthSettings>().BindConfiguration("Auth")

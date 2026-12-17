@@ -16,10 +16,19 @@ public sealed class PaymentStore(RentalDbContext database, ILandlordContext land
     public async Task<PaymentResult> PostAsync(Guid tenantId, Guid paymentId, DateOnly date,
         long amountCents, PaymentMethod method, CancellationToken cancellationToken)
     {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var result = await PostWithinTransactionAsync(transaction, tenantId, paymentId, date, amountCents, method,
+            cancellationToken);
+        if (result.Created) await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    internal async Task<PaymentResult> PostWithinTransactionAsync(IDbContextTransaction transaction, Guid tenantId,
+        Guid paymentId, DateOnly date, long amountCents, PaymentMethod method, CancellationToken cancellationToken)
+    {
         var journal = Journal.CreatePayment(landlord.LandlordId, tenantId, paymentId, date,
             amountCents, method == PaymentMethod.Eft);
         var payment = new Payment(landlord.LandlordId, tenantId, paymentId, date, amountCents, method, journal.Id);
-        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         await LockTenant(transaction, tenantId, cancellationToken);
         var existing = await database.Payments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == paymentId, cancellationToken);
         if (existing is not null)
@@ -64,7 +73,6 @@ public sealed class PaymentStore(RentalDbContext database, ILandlordContext land
         database.Payments.Add(payment);
         database.PaymentAllocations.AddRange(allocations);
         await database.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return new(payment, allocations.Select(x => new AllocationResult(x.RentChargeId, x.ElectricityChargeId, x.AmountCents)).ToArray(), remaining, true);
     }
 

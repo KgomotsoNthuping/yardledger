@@ -18,5 +18,6 @@
 
   <ItemGroup>
     <None Include="../../openapi/v1.json" Link="openapi/v1.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/*.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

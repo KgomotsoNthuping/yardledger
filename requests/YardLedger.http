@@ -9,6 +9,7 @@
 @tariffId = 00000000-0000-0000-0000-000000000000
 @readingId = 00000000-0000-0000-0000-000000000000
 @paymentId = 00000000-0000-0000-0000-000000000000
+@bankAccountId = 00000000-0000-0000-0000-000000000000
 
 
 ### Public API status
@@ -208,3 +209,33 @@ Content-Type: application/json
 ### Retrieve payment and allocations (method 1 = cash, 2 = EFT)
 GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/payments/{{paymentId}}
 Authorization: Bearer {{token}}
+
+### Create a logical bank feed (no bank account number in the request)
+POST {{baseUrl}}/api/v1/bank-accounts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "label": "Synthetic operating feed"
+}
+
+### List owned bank feeds
+GET {{baseUrl}}/api/v1/bank-accounts
+Authorization: Bearer {{token}}
+
+### Retrieve one bank feed
+GET {{baseUrl}}/api/v1/bank-accounts/{{bankAccountId}}
+Authorization: Bearer {{token}}
+
+### Upload synthetic UTF-8 CSV as multipart; use a fresh transaction ID for each real bank receipt
+POST {{baseUrl}}/api/v1/bank-accounts/{{bankAccountId}}/imports
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=YardLedgerCsvBoundary
+
+--YardLedgerCsvBoundary
+Content-Disposition: form-data; name="file"; filename="synthetic.csv"
+Content-Type: text/csv
+
+transactionId,postedDate,amountCents,reference
+TX-SAMPLE-001,2026-07-22,10000,YL-001
+--YardLedgerCsvBoundary--
