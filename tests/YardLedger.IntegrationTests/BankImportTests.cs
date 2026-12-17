@@ -257,6 +257,99 @@ public sealed class BankImportTests(PostgresFixture postgres)
         Assert.Equal("ck_bank_review_decision", error.ConstraintName);
     }
 
+    [Fact]
+    public async Task Reordered_overlapping_files_replay_stable_ids_without_changing_receivables()
+    {
+        var owner = Guid.NewGuid(); var tenants = await Seed(owner);
+        await using var app = new ErrorApplication(includeProbes: false, connectionString: postgres.ConnectionString);
+        using var client = Client(app, owner);
+        var account = await Account(client); var route = $"/api/v1/bank-accounts/{account}/imports";
+        var a = Fixture("bank-a.csv"); var b = Fixture("bank-b.csv");
+        Assert.Equal(new BankImportResponse(4, 0, 1), await Upload(client, route, a));
+        Assert.Equal(new BankImportResponse(0, 5, 0), await Upload(client, route, Reordered(a)));
+        Assert.Equal(new BankImportResponse(0, 4, 0),
+            await Upload(client, route, Fixture("bank-overlap-only.csv")));
+        Assert.Equal(new BankImportResponse(1, 4, 0), await Upload(client, route, Reordered(b)));
+        Assert.Equal(new BankImportResponse(0, 5, 0), await Upload(client, route, b));
+        Assert.Equal(new BankImportResponse(0, 5, 0), await Upload(client, route, a));
+
+        await using var db = postgres.CreateDatabase(owner);
+        var rows = await db.BankTransactions.AsNoTracking().ToArrayAsync();
+        Assert.Equal(6, rows.Length);
+        Assert.Single(rows, x => x.Status == BankTransactionStatus.Pending && x.TransactionId == "TX-104");
+        Assert.Equal(5, rows.Count(x => x.Status == BankTransactionStatus.Posted));
+        Assert.Equal(6, rows.Select(x => x.TransactionId).Distinct().Count());
+        var payments = await db.Payments.AsNoTracking().ToArrayAsync();
+        Assert.Equal(5, payments.Length);
+        Assert.All(payments, payment => Assert.Single(rows, row => row.PaymentId == payment.Id));
+        Assert.Equal(630000, payments.Sum(x => x.AmountCents));
+        Assert.Equal(5, await db.Journals.CountAsync(x => x.SourceType == Journal.PaymentSource));
+        await AssertBalances(owner, tenants, 0, 100000, 0);
+    }
+
+    [Fact]
+    public async Task Simultaneous_replays_of_the_same_and_overlapping_files_post_each_receipt_once()
+    {
+        var owner = Guid.NewGuid(); var tenants = await Seed(owner);
+        await using var app = new ErrorApplication(includeProbes: false, connectionString: postgres.ConnectionString);
+        using var clients = new ClientGroup(Enumerable.Range(0, 4).Select(_ => Client(app, owner)).ToArray());
+        var account = await Account(clients.Items[0]);
+        var route = $"/api/v1/bank-accounts/{account}/imports";
+        var same = await Task.WhenAll(clients.Items.Select(client => Upload(client, route, Fixture("bank-a.csv"))));
+        Assert.Single(same, x => x == new BankImportResponse(4, 0, 1));
+        Assert.Equal(3, same.Count(x => x == new BankImportResponse(0, 5, 0)));
+        var overlap = await Task.WhenAll(clients.Items.Select((client, index) => Upload(client, route,
+            index % 2 == 0 ? Fixture("bank-b.csv") : Reordered(Fixture("bank-b.csv")))));
+        Assert.Single(overlap, x => x == new BankImportResponse(1, 4, 0));
+        Assert.Equal(3, overlap.Count(x => x == new BankImportResponse(0, 5, 0)));
+        await using var db = postgres.CreateDatabase(owner);
+        Assert.Equal(6, await db.BankTransactions.CountAsync());
+        Assert.Equal(5, await db.Payments.CountAsync());
+        Assert.Equal(5, await db.Journals.CountAsync(x => x.SourceType == Journal.PaymentSource));
+        await AssertBalances(owner, tenants, 0, 100000, 0);
+    }
+
+    [Fact]
+    public async Task Two_genuine_receipts_with_identical_visible_details_keep_distinct_ids_and_allocations()
+    {
+        var owner = Guid.NewGuid(); var tenants = await Seed(owner);
+        await using var app = new ErrorApplication(includeProbes: false, connectionString: postgres.ConnectionString);
+        using var client = Client(app, owner);
+        var account = await Account(client); var route = $"/api/v1/bank-accounts/{account}/imports";
+        var header = "transactionId,postedDate,amountCents,reference\n";
+        var first = System.Text.Encoding.UTF8.GetBytes(header + "TX-LOOKALIKE-A,2026-07-23,50000,YL-002\n");
+        var second = System.Text.Encoding.UTF8.GetBytes(header + "TX-LOOKALIKE-B,2026-07-23,50000,YL-002\n");
+        Assert.Equal(new BankImportResponse(1, 0, 0), await Upload(client, route, first));
+        Assert.Equal(new BankImportResponse(1, 0, 0), await Upload(client, route, second));
+        var combined = System.Text.Encoding.UTF8.GetBytes(header +
+            "TX-LOOKALIKE-B,2026-07-23,50000,YL-002\nTX-LOOKALIKE-A,2026-07-23,50000,YL-002\n");
+        Assert.Equal(new BankImportResponse(0, 2, 0), await Upload(client, route, combined));
+        await using var db = postgres.CreateDatabase(owner);
+        var rows = await db.BankTransactions.AsNoTracking().Where(x => x.AccountId == account).ToArrayAsync();
+        Assert.Equal(2, rows.Length);
+        Assert.Equal(2, rows.Select(x => x.PaymentId).Distinct().Count());
+        Assert.All(rows, row => Assert.Equal(BankTransactionStatus.Posted, row.Status));
+        var payments = await db.Payments.AsNoTracking().Where(x => x.TenantId == tenants[1]).ToArrayAsync();
+        Assert.Equal(2, payments.Length);
+        Assert.Equal(100000, payments.Sum(x => x.AmountCents));
+        Assert.Equal(100000, await db.PaymentAllocations.Where(x => x.TenantId == tenants[1])
+            .SumAsync(x => x.AmountCents));
+        Assert.Equal(2, await db.Journals.CountAsync(x => x.SourceType == Journal.PaymentSource));
+        await AssertBalances(owner, tenants, 350000, 100000, 180000);
+    }
+
+    private static byte[] Reordered(byte[] csv)
+    {
+        var lines = System.Text.Encoding.UTF8.GetString(csv).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        return System.Text.Encoding.UTF8.GetBytes(string.Join('\n', new[] { lines[0] }.Concat(lines.Skip(1).Reverse())) + "\n");
+    }
+
+    private sealed class ClientGroup(HttpClient[] items) : IDisposable
+    {
+        public HttpClient[] Items => items;
+        public void Dispose() { foreach (var client in items) client.Dispose(); }
+    }
+
     private async Task<Guid[]> Seed(Guid owner)
     {
         await using var db = postgres.CreateDatabase(owner);
