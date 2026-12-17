@@ -13,7 +13,7 @@ internal sealed class JournalConfiguration : IEntityTypeConfiguration<Journal>
         {
             table.HasCheckConstraint("ck_journals_identifiers", "id <> '00000000-0000-0000-0000-000000000000'::uuid AND landlord_id <> '00000000-0000-0000-0000-000000000000'::uuid AND source_id <> '00000000-0000-0000-0000-000000000000'::uuid");
             table.HasCheckConstraint("ck_journals_date", "posting_date > DATE '0001-01-01' AND posting_date <= DATE '9999-12-31'");
-            table.HasCheckConstraint("ck_journals_source", "source_type = 'manual'");
+            table.HasCheckConstraint("ck_journals_source", "(source_type = 'manual' AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
         });
         entity.HasKey(x => x.Id);
         entity.HasAlternateKey(x => new { x.LandlordId, x.Id });
@@ -22,10 +22,14 @@ internal sealed class JournalConfiguration : IEntityTypeConfiguration<Journal>
         entity.Property(x => x.TenantId).HasColumnName("tenant_id");
         entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(32).IsRequired();
         entity.Property(x => x.SourceId).HasColumnName("source_id");
+        entity.Property(x => x.ReversesJournalId).HasColumnName("reverses_journal_id");
         entity.Property(x => x.PostingDate).HasColumnName("posting_date").HasColumnType("date");
         entity.HasIndex(x => new { x.LandlordId, x.SourceType, x.SourceId }).IsUnique();
+        entity.HasIndex(x => new { x.LandlordId, x.ReversesJournalId }).IsUnique();
         entity.HasIndex(x => new { x.LandlordId, x.TenantId, x.PostingDate });
         entity.HasOne<Tenant>().WithMany().HasForeignKey(x => new { x.LandlordId, x.TenantId })
+            .HasPrincipalKey(x => new { x.LandlordId, x.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Journal>().WithMany().HasForeignKey(x => new { x.LandlordId, x.ReversesJournalId })
             .HasPrincipalKey(x => new { x.LandlordId, x.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

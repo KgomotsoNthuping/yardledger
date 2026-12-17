@@ -6,6 +6,7 @@ public sealed class Journal
 {
     public const int MaximumLines = 100;
     public const string ManualSource = "manual";
+    public const string ReversalSource = "reversal";
     private readonly List<JournalEntry> _entries = [];
 
     private Journal() { }
@@ -48,6 +49,7 @@ public sealed class Journal
     }
 
     public Guid Id { get; private set; }
+    public Guid? ReversesJournalId { get; private set; }
     public Guid LandlordId { get; private set; }
     public Guid TenantId { get; private set; }
     public string SourceType { get; private set; } = string.Empty;
@@ -55,9 +57,32 @@ public sealed class Journal
     public DateOnly PostingDate { get; private set; }
     public IReadOnlyList<JournalEntry> Entries => _entries.AsReadOnly();
 
+    public static Journal Reverse(Journal original, DateOnly postingDate)
+    {
+        if (original.SourceType != ManualSource || postingDate == default || postingDate < original.PostingDate)
+            throw new DomainValidationException("Only a manual journal can be reversed on or after its posting date.");
+        var lines = original.Entries.Select(x => new JournalLine(x.Account, x.CreditCents, x.DebitCents)).ToArray();
+        var reversal = CreateManual(original.LandlordId, original.TenantId, original.Id, postingDate, lines);
+        reversal.SourceType = ReversalSource;
+        reversal.ReversesJournalId = original.Id;
+        return reversal;
+    }
+
+    public Journal Snapshot()
+    {
+        var copy = new Journal
+        {
+            Id = Id, LandlordId = LandlordId, TenantId = TenantId, SourceType = SourceType,
+            SourceId = SourceId, PostingDate = PostingDate, ReversesJournalId = ReversesJournalId
+        };
+        copy._entries.AddRange(_entries.Select(x => new JournalEntry(LandlordId, Id, x.LineNumber,
+            new JournalLine(x.Account, x.DebitCents, x.CreditCents))));
+        return copy;
+    }
+
     public bool HasSamePosting(Journal other) =>
         LandlordId == other.LandlordId && TenantId == other.TenantId && SourceType == other.SourceType &&
-        SourceId == other.SourceId && PostingDate == other.PostingDate &&
+        SourceId == other.SourceId && ReversesJournalId == other.ReversesJournalId && PostingDate == other.PostingDate &&
         Entries.OrderBy(x => x.LineNumber).Select(x => new JournalLine(x.Account, x.DebitCents, x.CreditCents))
             .SequenceEqual(other.Entries.OrderBy(x => x.LineNumber).Select(x => new JournalLine(x.Account, x.DebitCents, x.CreditCents)));
 }

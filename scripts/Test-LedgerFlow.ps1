@@ -35,5 +35,15 @@ $balance = Invoke-RestMethod -Uri "$BaseUrl/api/v1/tenants/$($setup.TenantId)/re
 if ([long]$balance.balanceCents -ne 250000) { throw 'The receivable balance was changed by a replay.' }
 $saved = Invoke-RestMethod -Uri "$BaseUrl/api/v1/journals/$($journal.id)" -Headers $headers
 if ($saved.entries.Count -ne 2) { throw 'The journal does not contain its two complete entries.' }
+$reversalBody = @{ postingDate = '2026-07-02' } | ConvertTo-Json
+$reversalUrl = "$BaseUrl/api/v1/journals/$($journal.id)/reversal"
+$reversalResponse = Invoke-WebRequest -UseBasicParsing -Method Post -Uri $reversalUrl -Headers $headers -ContentType 'application/json' -Body $reversalBody
+if ([int]$reversalResponse.StatusCode -ne 201) { throw 'The reversal was not created.' }
+$reversal = $reversalResponse.Content | ConvertFrom-Json
+if ($reversal.reversesJournalId -ne $journal.id) { throw 'The reversal was not linked to the original.' }
+$replayedReversal = Invoke-WebRequest -UseBasicParsing -Method Post -Uri $reversalUrl -Headers $headers -ContentType 'application/json' -Body $reversalBody
+if ([int]$replayedReversal.StatusCode -ne 200 -or ($replayedReversal.Content | ConvertFrom-Json).id -ne $reversal.id) { throw 'Reversal replay changed the journal.' }
+$finalBalance = Invoke-RestMethod -Uri "$BaseUrl/api/v1/tenants/$($setup.TenantId)/receivable-balance" -Headers $headers
+if ([long]$finalBalance.balanceCents -ne 0) { throw 'The reversal did not cancel the receivable.' }
 Remove-Variable token,headers
-[PSCustomObject]@{ Status = 'Ledger posting, replay, conflict and balance flow passed.'; LandlordId = $setup.LandlordId; TenantId = $setup.TenantId; JournalId = $journal.id; SourceId = $sourceId }
+[PSCustomObject]@{ Status = 'Ledger posting, replay, reversal and balance flow passed.'; LandlordId = $setup.LandlordId; TenantId = $setup.TenantId; JournalId = $journal.id; ReversalId = $reversal.id; SourceId = $sourceId }

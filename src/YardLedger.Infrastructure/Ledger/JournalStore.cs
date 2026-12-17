@@ -17,6 +17,18 @@ public sealed class JournalStore(RentalDbContext database, ILandlordContext land
         var journal = Journal.CreateManual(landlord.LandlordId, tenantId, sourceId, postingDate, lines);
         if (!await database.Tenants.AnyAsync(x => x.Id == tenantId, cancellationToken))
             throw new ResourceNotFoundException();
+        return await PostAsync(journal, cancellationToken);
+    }
+
+    public async Task<PostingResult> ReverseAsync(Guid journalId, DateOnly postingDate, CancellationToken cancellationToken)
+    {
+        var original = await GetAsync(journalId, cancellationToken);
+        var reversal = Journal.Reverse(original, postingDate);
+        return await PostAsync(reversal, cancellationToken);
+    }
+
+    private async Task<PostingResult> PostAsync(Journal journal, CancellationToken cancellationToken)
+    {
         var existing = await FindSource(journal, cancellationToken);
         if (existing is not null) return Replay(existing, journal);
 
@@ -31,13 +43,12 @@ public sealed class JournalStore(RentalDbContext database, ILandlordContext land
         catch (Exception error) when (error is DbUpdateException or PostgresException)
         {
             await transaction.DisposeAsync();
-            var candidate = Journal.CreateManual(journal.LandlordId, journal.TenantId, journal.SourceId, journal.PostingDate,
-                journal.Entries.Select(x => new JournalLine(x.Account, x.DebitCents, x.CreditCents)).ToArray());
+            var candidate = journal.Snapshot();
             foreach (var entry in journal.Entries.ToArray()) database.Entry(entry).State = EntityState.Detached;
             database.Entry(journal).State = EntityState.Detached;
             var postgres = error as PostgresException ?? error.InnerException as PostgresException;
             if (postgres?.SqlState == PostgresErrorCodes.UniqueViolation &&
-                postgres.ConstraintName == "IX_journals_landlord_id_source_type_source_id")
+                postgres.ConstraintName is "IX_journals_landlord_id_source_type_source_id" or "IX_journals_landlord_id_reverses_journal_id")
             {
                 existing = await FindSource(journal, cancellationToken);
                 if (existing is not null) return Replay(existing, candidate);

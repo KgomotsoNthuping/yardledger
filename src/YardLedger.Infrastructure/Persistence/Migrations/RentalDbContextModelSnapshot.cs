@@ -37,6 +37,10 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("posting_date");
 
+                    b.Property<Guid?>("ReversesJournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reverses_journal_id");
+
                     b.Property<Guid>("SourceId")
                         .HasColumnType("uuid")
                         .HasColumnName("source_id");
@@ -53,6 +57,9 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LandlordId", "ReversesJournalId")
+                        .IsUnique();
+
                     b.HasIndex("LandlordId", "SourceType", "SourceId")
                         .IsUnique();
 
@@ -64,7 +71,7 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_journals_identifiers", "id <> '00000000-0000-0000-0000-000000000000'::uuid AND landlord_id <> '00000000-0000-0000-0000-000000000000'::uuid AND source_id <> '00000000-0000-0000-0000-000000000000'::uuid");
 
-                            t.HasCheckConstraint("ck_journals_source", "source_type = 'manual'");
+                            t.HasCheckConstraint("ck_journals_source", "(source_type = 'manual' AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
                         });
                 });
 
@@ -283,6 +290,12 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("YardLedger.Domain.Ledger.Journal", b =>
                 {
+                    b.HasOne("YardLedger.Domain.Ledger.Journal", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "ReversesJournalId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("YardLedger.Domain.Rentals.Tenant", null)
                         .WithMany()
                         .HasForeignKey("LandlordId", "TenantId")

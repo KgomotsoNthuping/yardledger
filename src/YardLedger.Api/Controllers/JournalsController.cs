@@ -25,8 +25,18 @@ public sealed class JournalsController(IJournalStore journals) : RentalControlle
         return result.Created ? CreatedAtAction(nameof(Get), new { id = response.Id }, response) : Ok(response);
     }
 
+    [HttpPost("{id:guid}/reversal")]
+    [ProducesResponseType(typeof(JournalResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(JournalResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<JournalResponse>> Reverse(Guid id, ReverseJournalRequest request, CancellationToken cancellationToken)
+    {
+        var result = await journals.ReverseAsync(id, request.PostingDate, cancellationToken);
+        var response = ToResponse(result.Journal);
+        return result.Created ? CreatedAtAction(nameof(Get), new { id = response.Id }, response) : Ok(response);
+    }
+
     private static JournalResponse ToResponse(Journal journal) => new(journal.Id, journal.TenantId,
-        journal.SourceType, journal.SourceId, journal.PostingDate,
+        journal.SourceType, journal.SourceId, journal.ReversesJournalId, journal.PostingDate,
         journal.Entries.OrderBy(x => x.LineNumber).Select(x =>
             new JournalEntryResponse(x.LineNumber, x.Account, x.DebitCents, x.CreditCents)).ToArray());
 }

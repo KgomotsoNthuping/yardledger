@@ -129,6 +129,15 @@ Content-Type: application/json
 GET {{baseUrl}}/api/v1/journals/{{journalId}}
 Authorization: Bearer {{token}}
 
+### Reverse a posted manual journal once
+POST {{baseUrl}}/api/v1/journals/{{journalId}}/reversal
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "postingDate": "2026-07-02"
+}
+
 ### All-time tenant receivable balance
 GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/receivable-balance
 Authorization: Bearer {{token}}
