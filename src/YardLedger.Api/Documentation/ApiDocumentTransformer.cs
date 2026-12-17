@@ -12,6 +12,13 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         document.Info.Version = "v1";
         document.Info.Description = "HTTP API for South African backyard rental management.";
         document.Servers = [new OpenApiServer { Url = "/" }];
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT",
+            Description = "Use a signed landlord token. Tokens are never prefilled in this reference."
+        };
 
         foreach (var path in document.Paths.Values)
         {

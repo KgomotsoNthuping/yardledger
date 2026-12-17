@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Options;
 using Xunit;
+using YardLedger.IntegrationTests.Support;
 
 namespace YardLedger.IntegrationTests;
 
@@ -40,6 +41,7 @@ public sealed class LivenessTests
     private static WebApplicationFactory<Program> CreateApplication(int port, string password) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
+            host.UseSetting("Auth:SigningKey", TestTokens.SigningKey);
             host.UseSetting("Database:Host", "127.0.0.1");
             host.UseSetting("Database:Port", port.ToString());
             host.UseSetting("Database:Name", "test");

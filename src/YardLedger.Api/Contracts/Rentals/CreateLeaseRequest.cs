@@ -4,11 +4,15 @@ namespace YardLedger.Api.Contracts.Rentals;
 
 public sealed class CreateLeaseRequest : IValidatableObject
 {
+    [Required]
     public Guid UnitId { get; init; }
+    [Required]
     public Guid TenantId { get; init; }
+    [Required]
     public DateOnly StartDate { get; init; }
     public DateOnly? EndDate { get; init; }
 
+    [Required]
     [Range(typeof(long), "1", "9223372036854775807")]
     public long MonthlyRentCents { get; init; }
 

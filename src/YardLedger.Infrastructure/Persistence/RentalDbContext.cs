@@ -1,0 +1,52 @@
+using Microsoft.EntityFrameworkCore;
+using YardLedger.Application.Rentals;
+using YardLedger.Domain.Exceptions;
+using YardLedger.Domain.Rentals;
+
+namespace YardLedger.Infrastructure.Persistence;
+
+public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, ILandlordContext landlord)
+    : DbContext(options)
+{
+    private readonly Guid _landlordId = landlord.LandlordId;
+    public DbSet<RentalProperty> Properties => Set<RentalProperty>();
+    public DbSet<RentalUnit> Units => Set<RentalUnit>();
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<Lease> Leases => Set<Lease>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasPostgresExtension("btree_gist");
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(RentalDbContext).Assembly);
+        modelBuilder.Entity<RentalProperty>().Navigation(x => x.Units).UsePropertyAccessMode(PropertyAccessMode.Field);
+        modelBuilder.Entity<RentalUnit>().Navigation(x => x.Leases).UsePropertyAccessMode(PropertyAccessMode.Field);
+        modelBuilder.Entity<RentalProperty>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<RentalUnit>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<Tenant>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<Lease>().HasQueryFilter(x => x.LandlordId == _landlordId);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ValidateOwnership();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        ValidateOwnership();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ValidateOwnership()
+    {
+        foreach (var entry in ChangeTracker.Entries().Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+        {
+            var owner = entry.Metadata.FindProperty("LandlordId");
+            if (owner is not null && (_landlordId == Guid.Empty || (Guid)entry.Property("LandlordId").CurrentValue! != _landlordId))
+            {
+                throw new DomainValidationException("The write is outside the current landlord scope.");
+            }
+        }
+    }
+}

@@ -1,4 +1,10 @@
 @baseUrl = http://127.0.0.1:5180
+@token = {{$dotenv YARDLEDGER_TOKEN}}
+@propertyId = 00000000-0000-0000-0000-000000000000
+@unitId = 00000000-0000-0000-0000-000000000000
+@tenantId = 00000000-0000-0000-0000-000000000000
+@leaseId = 00000000-0000-0000-0000-000000000000
+
 
 ### Public API status
 GET {{baseUrl}}/api/v1/status
@@ -25,3 +31,79 @@ Accept: application/problem+json
 ### Unsupported HTTP method
 POST {{baseUrl}}/api/v1/status
 Accept: application/problem+json
+
+### List owned properties
+GET {{baseUrl}}/api/v1/properties
+Authorization: Bearer {{token}}
+
+### Create a property
+POST {{baseUrl}}/api/v1/properties
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Demonstration Yard",
+  "address": "Synthetic address"
+}
+
+### Get a property
+GET {{baseUrl}}/api/v1/properties/{{propertyId}}
+Authorization: Bearer {{token}}
+
+### Create a unit
+POST {{baseUrl}}/api/v1/properties/{{propertyId}}/units
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "number": "Room 1"
+}
+
+### List units in a property
+GET {{baseUrl}}/api/v1/properties/{{propertyId}}/units
+Authorization: Bearer {{token}}
+
+### Get a unit
+GET {{baseUrl}}/api/v1/units/{{unitId}}
+Authorization: Bearer {{token}}
+
+### Create a tenant
+POST {{baseUrl}}/api/v1/tenants
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Synthetic",
+  "lastName": "Tenant",
+  "paymentReference": "YL-001"
+}
+
+### List tenants
+GET {{baseUrl}}/api/v1/tenants
+Authorization: Bearer {{token}}
+
+### Get a tenant
+GET {{baseUrl}}/api/v1/tenants/{{tenantId}}
+Authorization: Bearer {{token}}
+
+### Create a lease
+POST {{baseUrl}}/api/v1/leases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "unitId": "{{unitId}}",
+  "tenantId": "{{tenantId}}",
+  "startDate": "2026-07-01",
+  "endDate": "2026-07-31",
+  "monthlyRentCents": 250000,
+  "depositCents": 0
+}
+
+### List leases
+GET {{baseUrl}}/api/v1/leases
+Authorization: Bearer {{token}}
+
+### Get a lease
+GET {{baseUrl}}/api/v1/leases/{{leaseId}}
+Authorization: Bearer {{token}}

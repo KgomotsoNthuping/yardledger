@@ -9,6 +9,21 @@ namespace YardLedger.IntegrationTests;
 public sealed class OpenApiTests
 {
     [Fact]
+    public async Task Private_operations_declare_bearer_security_and_status_remains_public()
+    {
+        await using var application = new ErrorApplication(includeProbes: false);
+        using var client = application.CreateClient();
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        var root = document.RootElement;
+        Assert.Equal("bearer", root.GetProperty("components").GetProperty("securitySchemes")
+            .GetProperty("Bearer").GetProperty("scheme").GetString());
+        var paths = root.GetProperty("paths");
+        Assert.False(paths.GetProperty("/api/v1/status").GetProperty("get").TryGetProperty("security", out _));
+        Assert.True(paths.GetProperty("/api/v1/properties").GetProperty("get")
+            .GetProperty("security")[0].TryGetProperty("Bearer", out _));
+    }
+
+    [Fact]
     public async Task Published_document_matches_the_committed_contract()
     {
         await using var application = new ErrorApplication(includeProbes: false);

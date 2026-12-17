@@ -1,6 +1,18 @@
+x-api-image: &api-image
+  image: yardledger-api:local
+  build:
+    context: .
+
+x-database-environment: &database-environment
+  Database__Host: postgres
+  Database__Name: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+  Database__Username: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+  Database__Password: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
 services:
   postgres:
     image: postgres:18.6
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
@@ -14,17 +26,22 @@ services:
       retries: 20
       start_period: 5s
 
-  api:
-    build:
-      context: .
+  migrate:
+    <<: *api-image
+    command: ["--migrate"]
+    environment: *database-environment
     depends_on:
       postgres:
         condition: service_healthy
+
+  api:
+    <<: *api-image
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     environment:
-      Database__Host: postgres
-      Database__Name: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-      Database__Username: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      Database__Password: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      <<: *database-environment
+      Auth__SigningKey: ${AUTH_SIGNING_KEY:?Run scripts/Initialize-LocalSettings.ps1}
     ports:
       - "127.0.0.1:5180:8080"
 

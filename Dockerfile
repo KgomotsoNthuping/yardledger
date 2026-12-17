@@ -9,7 +9,7 @@ RUN dotnet restore src/YardLedger.Api/YardLedger.Api.csproj --locked-mode
 COPY src/ src/
 RUN dotnet publish src/YardLedger.Api/YardLedger.Api.csproj -c Release --no-restore -o /publish -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.12 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS runtime
 WORKDIR /app
 COPY --from=build /publish/ ./
 ENV ASPNETCORE_HTTP_PORTS=8080
