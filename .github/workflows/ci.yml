@@ -24,6 +24,9 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Provision verified statement fonts
+        run: bash scripts/Initialize-PdfFonts.sh
+
       - name: Restore locked dependencies
         run: dotnet restore YardLedger.slnx --locked-mode
 

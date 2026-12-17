@@ -20,6 +20,26 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             Description = "Use a signed landlord token. Tokens are never prefilled in this reference."
         };
 
+        if (document.Paths.TryGetValue("/api/v1/tenants/{tenantId}/statements/pdf", out var pdfPath) &&
+            pdfPath.Operations is not null)
+        {
+            foreach (var operation in pdfPath.Operations.Values)
+            {
+                if (operation.Responses is null) continue;
+                foreach (var (status, value) in operation.Responses)
+                {
+                    if (value is not OpenApiResponse response) continue;
+                    if (status == "200")
+                        response.Content = new Dictionary<string, OpenApiMediaType>
+                        {
+                            ["application/pdf"] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" } }
+                        };
+                    else if (response.Content?.TryGetValue("application/problem+json", out var problem) == true)
+                        response.Content = new Dictionary<string, OpenApiMediaType> { ["application/problem+json"] = problem };
+                }
+            }
+        }
+
         foreach (var path in document.Paths.Values)
         {
             if (path.Operations is null)

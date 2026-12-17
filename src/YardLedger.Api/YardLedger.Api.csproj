@@ -3,6 +3,9 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="[10.0.16]" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="[10.0.12]" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="[10.0.12]" />
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="[10.0.16]" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.12]" />
     <PackageReference Include="Scalar.AspNetCore" Version="[2.17.7]" />
   </ItemGroup>
 
@@ -10,4 +13,13 @@
     <ProjectReference Include="../YardLedger.Application/YardLedger.Application.csproj" />
     <ProjectReference Include="../YardLedger.Infrastructure/YardLedger.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="StatementFonts/LiberationSans-Regular.ttf" LogicalName="YardLedger.LiberationSans.Regular" />
+    <EmbeddedResource Include="StatementFonts/LiberationSans-Bold.ttf" LogicalName="YardLedger.LiberationSans.Bold" />
+    <None Update="StatementFonts/LICENSE" Link="licenses/LiberationFonts.txt" TargetPath="licenses/LiberationFonts.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Licenses/PDFsharp.txt" TargetPath="licenses/PDFsharp.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireStatementFonts" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('StatementFonts/LiberationSans-Regular.ttf') Or !Exists('StatementFonts/LiberationSans-Bold.ttf') Or !Exists('StatementFonts/LICENSE')" Text="Statement fonts are missing. Run scripts/Initialize-PdfFonts.ps1 or scripts/Initialize-PdfFonts.sh from the repository." />
+  </Target>
 </Project>

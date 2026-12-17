@@ -7,6 +7,8 @@ COPY src/YardLedger.Infrastructure/*.csproj src/YardLedger.Infrastructure/packag
 COPY src/YardLedger.Api/*.csproj src/YardLedger.Api/packages.lock.json src/YardLedger.Api/
 RUN dotnet restore src/YardLedger.Api/YardLedger.Api.csproj --locked-mode
 COPY src/ src/
+COPY scripts/Initialize-PdfFonts.sh scripts/Initialize-PdfFonts.sh
+RUN bash scripts/Initialize-PdfFonts.sh
 RUN dotnet publish src/YardLedger.Api/YardLedger.Api.csproj -c Release --no-restore -o /publish -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS runtime

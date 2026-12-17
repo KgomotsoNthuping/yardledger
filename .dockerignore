@@ -12,3 +12,6 @@
 **/*.pfx
 **/*.key
 **/*.pem
+
+!src/YardLedger.Api/Licenses/PDFsharp.txt
+!scripts/Initialize-PdfFonts.sh

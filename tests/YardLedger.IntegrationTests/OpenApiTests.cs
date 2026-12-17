@@ -21,6 +21,11 @@ public sealed class OpenApiTests
         Assert.False(paths.GetProperty("/api/v1/status").GetProperty("get").TryGetProperty("security", out _));
         Assert.True(paths.GetProperty("/api/v1/properties").GetProperty("get")
             .GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        var pdf = paths.GetProperty("/api/v1/tenants/{tenantId}/statements/pdf").GetProperty("get");
+        Assert.True(pdf.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        var schema = pdf.GetProperty("responses").GetProperty("200").GetProperty("content")
+            .GetProperty("application/pdf").GetProperty("schema");
+        Assert.Equal("binary", schema.GetProperty("format").GetString());
     }
 
     [Fact]

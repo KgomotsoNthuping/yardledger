@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using PdfSharp.Pdf.IO;
 using YardLedger.Api.Contracts.Ledger;
 using YardLedger.Domain.Billing;
 using YardLedger.Domain.Ledger;
@@ -93,6 +94,25 @@ public sealed class TenantStatementTests(PostgresFixture postgres)
         using var anonymous = app.CreateClient();
         using var unauthorized = await anonymous.GetAsync(route + "?from=2026-07-01&to=2026-07-31");
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
+        var pdfRoute = route + "/pdf";
+        const string julyQuery = "?from=2026-07-01&to=2026-07-31";
+        using var pdf = await client.GetAsync(pdfRoute + julyQuery);
+        Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
+        Assert.Equal("application/pdf", pdf.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("attachment", pdf.Content.Headers.ContentDisposition!.DispositionType);
+        Assert.True(pdf.Headers.CacheControl?.NoStore == true);
+        using var pdfStream = new MemoryStream(await pdf.Content.ReadAsByteArrayAsync());
+        using var pdfDocument = PdfReader.Open(pdfStream, PdfDocumentOpenMode.Import);
+        Assert.Equal(1, pdfDocument.PageCount);
+        using var hiddenPdf = await foreign.GetAsync(pdfRoute + julyQuery);
+        Assert.Equal(HttpStatusCode.NotFound, hiddenPdf.StatusCode);
+        Assert.Equal("application/problem+json", hiddenPdf.Content.Headers.ContentType!.MediaType);
+        using var unauthorizedPdf = await anonymous.GetAsync(pdfRoute + julyQuery);
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthorizedPdf.StatusCode);
+        using var invalidPdf = await client.GetAsync(pdfRoute + "?from=oops&to=2026-07-31");
+        Assert.Equal(HttpStatusCode.BadRequest, invalidPdf.StatusCode);
+        Assert.Equal("application/problem+json", invalidPdf.Content.Headers.ContentType!.MediaType);
+        Assert.DoesNotContain("oops", await invalidPdf.Content.ReadAsStringAsync());
         Assert.DoesNotContain("Synthetic Tenant", string.Join('\n', app.Logs.Entries));
     }
 
