@@ -69,7 +69,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization(options => options.AddPolicy("Landlord", policy => policy
     .RequireAuthenticatedUser()
-    .RequireAssertion(context => Guid.TryParse(context.User.FindFirst("sub")?.Value, out var id) && id != Guid.Empty)));
+    .RequireAssertion(context => LandlordContext.GetLandlordId(context.User) != Guid.Empty)));
 
 builder.Services.AddControllers();
 builder.Services.AddTransient<ProblemDetailsFactory, ApiProblemDetailsFactory>();

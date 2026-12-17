@@ -30,6 +30,8 @@ public sealed class PaymentStore(RentalDbContext database, ILandlordContext land
             amountCents, method == PaymentMethod.Eft);
         var payment = new Payment(landlord.LandlordId, tenantId, paymentId, date, amountCents, method, journal.Id);
         await LockTenant(transaction, tenantId, cancellationToken);
+        if (!await database.Tenants.AnyAsync(x => x.Id == tenantId, cancellationToken))
+            throw new ResourceNotFoundException();
         var existing = await database.Payments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == paymentId, cancellationToken);
         if (existing is not null)
         {
@@ -37,8 +39,6 @@ public sealed class PaymentStore(RentalDbContext database, ILandlordContext land
                 throw new ResourceConflictException();
             return await LoadAsync(existing, false, cancellationToken);
         }
-        if (!await database.Tenants.AnyAsync(x => x.Id == tenantId, cancellationToken))
-            throw new ResourceNotFoundException();
 
         var rent = await database.RentCharges.AsNoTracking().Where(x => x.TenantId == tenantId)
             .Select(x => new { x.Id, x.Month, x.AmountCents }).ToArrayAsync(cancellationToken);

@@ -41,6 +41,7 @@ public sealed class BankAccountsController(IBankImportStore imports) : RentalCon
     {
         if (file is null || file.Length is < 1 or > 524_288)
             throw new DomainValidationException("The bank CSV must be between 1 byte and 512 KiB.");
+        await imports.GetAccountAsync(accountId, token);
         await using var stream = new MemoryStream();
         await file.CopyToAsync(stream, token);
         var data = stream.ToArray();

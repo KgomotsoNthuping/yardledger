@@ -5,6 +5,7 @@ namespace YardLedger.Api.Controllers;
 
 [ApiController]
 [Authorize(Policy = "Landlord")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Produces("application/json")]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
