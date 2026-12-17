@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using YardLedger.Application.Exceptions;
+using YardLedger.Domain.Exceptions;
 
 namespace YardLedger.IntegrationTests.Support;
 
@@ -19,6 +20,12 @@ public sealed class ErrorProbeController : ControllerBase
 
     [HttpGet("conflict")]
     public IActionResult ConflictResource() => throw new ResourceConflictException();
+
+    [HttpGet("domain-validation")]
+    public IActionResult InvalidRental() => throw new DomainValidationException(PrivateMarker);
+
+    [HttpGet("domain-conflict")]
+    public IActionResult ConflictingRental() => throw new DomainConflictException(PrivateMarker);
 
     [HttpGet("bad-request/{code:int}")]
     public IActionResult InvalidHttpRequest(int code) => throw new BadHttpRequestException(PrivateMarker, code);

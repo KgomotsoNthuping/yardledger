@@ -29,6 +29,8 @@ public sealed class ApiErrorTests
     [Theory]
     [InlineData("/__tests/errors/not-found", 404)]
     [InlineData("/__tests/errors/conflict", 409)]
+    [InlineData("/__tests/errors/domain-validation", 400)]
+    [InlineData("/__tests/errors/domain-conflict", 409)]
     [InlineData("/__tests/errors/detail", 500)]
     [InlineData("/__tests/errors/bad-request/400", 400)]
     [InlineData("/__tests/errors/bad-request/413", 413)]
@@ -47,6 +49,7 @@ public sealed class ApiErrorTests
         using var response = await client.GetAsync(path);
 
         await AssertProblem(response, status);
+        Assert.DoesNotContain(ErrorProbeController.PrivateMarker, string.Join('\n', application.Logs.Entries));
     }
 
     [Theory]

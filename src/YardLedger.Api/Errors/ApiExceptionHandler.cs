@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using YardLedger.Application.Exceptions;
+using YardLedger.Domain.Exceptions;
 
 namespace YardLedger.Api.Errors;
 
@@ -12,6 +13,8 @@ public sealed class ApiExceptionHandler(
     {
         var status = exception switch
         {
+            DomainValidationException => StatusCodes.Status400BadRequest,
+            DomainConflictException => StatusCodes.Status409Conflict,
             ResourceNotFoundException => StatusCodes.Status404NotFound,
             ResourceConflictException => StatusCodes.Status409Conflict,
             BadHttpRequestException request when request.StatusCode is 400 or 413 => request.StatusCode,
