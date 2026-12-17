@@ -57,6 +57,63 @@ public sealed class RentBillingTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task July_reference_case_bills_three_leases_once_across_replicas_and_ignores_vacancy()
+    {
+        var owner = Guid.NewGuid();
+        var month = new DateOnly(2026, 7, 1);
+        var end = new DateOnly(2026, 7, 31);
+        var rents = new long[] { 250000, 200000, 180000 };
+        var leases = new Dictionary<Guid, (Guid TenantId, long Rent)>();
+        await using (var seed = postgres.CreateDatabase(owner))
+        {
+            var property = new RentalProperty(owner, "Synthetic July yard", "Synthetic address");
+            for (var i = 0; i < rents.Length; i++)
+            {
+                var tenant = new Tenant(owner, "Synthetic", "Tenant", $"YL-{i + 1:D3}");
+                var lease = property.AddUnit($"Room {i + 1}").AddLease(tenant, month, end, rents[i], 0);
+                leases.Add(lease.Id, (tenant.Id, rents[i]));
+                seed.Add(tenant);
+            }
+            property.AddUnit("Vacant room");
+            seed.Add(property);
+            await seed.SaveChangesAsync();
+        }
+
+        await using (var first = postgres.CreateDatabase(owner))
+        await using (var second = postgres.CreateDatabase(owner))
+        {
+            var counts = await Task.WhenAll(
+                new RentBillingService(first, new Owner(owner)).CatchUpAsync(end, default),
+                new RentBillingService(second, new Owner(owner)).CatchUpAsync(end, default));
+            Assert.Equal(3, counts.Sum());
+        }
+        await using var verify = postgres.CreateDatabase(owner);
+        Assert.Equal(0, await new RentBillingService(verify, new Owner(owner)).CatchUpAsync(end, default));
+        Assert.Equal(4, await verify.Units.CountAsync());
+        Assert.Equal(3, await verify.Leases.CountAsync());
+        var charges = await verify.RentCharges.AsNoTracking().ToArrayAsync();
+        Assert.Equal(3, charges.Length);
+        Assert.Equal(630000L, charges.Sum(x => x.AmountCents));
+        Assert.Equal(leases.Keys.OrderBy(x => x), charges.Select(x => x.LeaseId).OrderBy(x => x));
+        var journals = await verify.Journals.AsNoTracking().Include(x => x.Entries).ToArrayAsync();
+        Assert.Equal(3, journals.Length);
+        Assert.Equal(6, await verify.JournalEntries.CountAsync());
+        foreach (var charge in charges)
+        {
+            var expected = leases[charge.LeaseId];
+            Assert.Equal((expected.TenantId, expected.Rent, month), (charge.TenantId, charge.AmountCents, charge.Month));
+            var journal = Assert.Single(journals, x => x.Id == charge.JournalId);
+            Assert.Equal((charge.Id, charge.TenantId, month, Journal.RentSource),
+                (journal.SourceId, journal.TenantId, journal.PostingDate, journal.SourceType));
+            Assert.Equal(2, journal.Entries.Count);
+            var debit = Assert.Single(journal.Entries, x => x.Account == LedgerAccount.TenantReceivable);
+            var credit = Assert.Single(journal.Entries, x => x.Account == LedgerAccount.RentalIncome);
+            Assert.Equal((expected.Rent, 0L), (debit.DebitCents, debit.CreditCents));
+            Assert.Equal((0L, expected.Rent), (credit.DebitCents, credit.CreditCents));
+        }
+    }
+
+    [Fact]
     public async Task Empty_scope_cannot_run_billing_or_read_private_charges()
     {
         var owner = Guid.NewGuid();
