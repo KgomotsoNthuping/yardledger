@@ -7,6 +7,7 @@ public sealed class Journal
     public const int MaximumLines = 100;
     public const string ManualSource = "manual";
     public const string ReversalSource = "reversal";
+    public const string RentSource = "rent";
     private readonly List<JournalEntry> _entries = [];
 
     private Journal() { }
@@ -66,6 +67,15 @@ public sealed class Journal
         reversal.SourceType = ReversalSource;
         reversal.ReversesJournalId = original.Id;
         return reversal;
+    }
+
+    public static Journal CreateRent(Guid landlordId, Guid tenantId, Guid sourceId, DateOnly month, long amountCents)
+    {
+        var journal = CreateManual(landlordId, tenantId, sourceId, month,
+            [new JournalLine(LedgerAccount.TenantReceivable, amountCents, 0),
+             new JournalLine(LedgerAccount.RentalIncome, 0, amountCents)]);
+        journal.SourceType = RentSource;
+        return journal;
     }
 
     public Journal Snapshot()

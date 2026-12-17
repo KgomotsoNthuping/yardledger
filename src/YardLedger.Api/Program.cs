@@ -18,6 +18,8 @@ using YardLedger.Api.Errors;
 using YardLedger.Api.Health;
 using YardLedger.Api.Middleware;
 using YardLedger.Infrastructure.Persistence;
+using YardLedger.Infrastructure.Billing;
+using YardLedger.Api.Billing;
 
 var migrationMode = args.Length == 1 && args[0] == "--migrate";
 var tokenMode = args.Length == 2 && args[0] == "--issue-demo-token";
@@ -31,6 +33,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ILandlordContext, LandlordContext>();
 builder.Services.AddScoped<IRentalStore, RentalStore>();
 builder.Services.AddScoped<IJournalStore, JournalStore>();
+builder.Services.AddScoped<RentBillingService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHostedService<RentBillingWorker>();
 builder.Services.AddOptions<AuthSettings>().BindConfiguration("Auth")
     .Validate(settings => Encoding.UTF8.GetByteCount(settings.SigningKey) >= 32,
         "Auth:SigningKey must contain at least 32 UTF-8 bytes.").ValidateOnStart();

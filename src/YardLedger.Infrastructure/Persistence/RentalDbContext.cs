@@ -3,6 +3,7 @@ using YardLedger.Application.Rentals;
 using YardLedger.Domain.Exceptions;
 using YardLedger.Domain.Rentals;
 using YardLedger.Domain.Ledger;
+using YardLedger.Domain.Billing;
 
 namespace YardLedger.Infrastructure.Persistence;
 
@@ -16,6 +17,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
     public DbSet<Lease> Leases => Set<Lease>();
     public DbSet<Journal> Journals => Set<Journal>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+    public DbSet<RentCharge> RentCharges => Set<RentCharge>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,6 +32,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
         modelBuilder.Entity<Journal>().Navigation(x => x.Entries).UsePropertyAccessMode(PropertyAccessMode.Field);
         modelBuilder.Entity<Journal>().HasQueryFilter(x => x.LandlordId == _landlordId);
         modelBuilder.Entity<JournalEntry>().HasQueryFilter(x => x.LandlordId == _landlordId);
+        modelBuilder.Entity<RentCharge>().HasQueryFilter(x => x.LandlordId == _landlordId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -48,7 +51,7 @@ public sealed class RentalDbContext(DbContextOptions<RentalDbContext> options, I
     {
         foreach (var entry in ChangeTracker.Entries().Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
-            if ((entry.Entity is Journal or JournalEntry) && (entry.State is EntityState.Modified or EntityState.Deleted))
+            if ((entry.Entity is Journal or JournalEntry or RentCharge) && (entry.State is EntityState.Modified or EntityState.Deleted))
                 throw new DomainConflictException("Posted journals are immutable.");
             var owner = entry.Metadata.FindProperty("LandlordId");
             if (owner is not null && (_landlordId == Guid.Empty || (Guid)entry.Property("LandlordId").CurrentValue! != _landlordId))

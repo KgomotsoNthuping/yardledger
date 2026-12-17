@@ -23,6 +23,54 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("YardLedger.Domain.Billing.RentCharge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("journal_id");
+
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<Guid>("LeaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_id");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date")
+                        .HasColumnName("month");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaseId");
+
+                    b.HasIndex("LandlordId", "JournalId")
+                        .IsUnique();
+
+                    b.HasIndex("LandlordId", "LeaseId", "Month")
+                        .IsUnique();
+
+                    b.ToTable("rent_charges", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_rent_charges_amount", "amount_cents > 0");
+
+                            t.HasCheckConstraint("ck_rent_charges_month", "extract(day from month) = 1");
+                        });
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Ledger.Journal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -71,7 +119,7 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_journals_identifiers", "id <> '00000000-0000-0000-0000-000000000000'::uuid AND landlord_id <> '00000000-0000-0000-0000-000000000000'::uuid AND source_id <> '00000000-0000-0000-0000-000000000000'::uuid");
 
-                            t.HasCheckConstraint("ck_journals_source", "(source_type = 'manual' AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
+                            t.HasCheckConstraint("ck_journals_source", "(source_type IN ('manual', 'rent') AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
                         });
                 });
 
@@ -286,6 +334,22 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_tenants_reference", "payment_reference ~ '^[A-Z0-9][A-Z0-9-]{0,39}$'");
                         });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Billing.RentCharge", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Rentals.Lease", null)
+                        .WithMany()
+                        .HasForeignKey("LeaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Ledger.Journal", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "JournalId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Ledger.Journal", b =>
