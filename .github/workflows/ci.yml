@@ -27,6 +27,12 @@ jobs:
       - name: Provision verified statement fonts
         run: bash scripts/Initialize-PdfFonts.sh
 
+      - name: Install independent PDF text extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y poppler-utils
+          pdftotext -v
+
       - name: Restore locked dependencies
         run: dotnet restore YardLedger.slnx --locked-mode
 
