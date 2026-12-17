@@ -147,6 +147,10 @@ Content-Type: application/json
 GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/receivable-balance
 Authorization: Bearer {{token}}
 
+### Dated tenant statement (inclusive dates, one line per receivable journal)
+GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/statements?from=2026-07-01&to=2026-07-31
+Authorization: Bearer {{token}}
+
 ### Add a tariff effective before the first reading interval
 POST {{baseUrl}}/api/v1/tariffs
 Authorization: Bearer {{token}}
