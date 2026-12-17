@@ -49,6 +49,45 @@ public sealed class ElectricityPersistenceTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Two_readings_in_July_share_the_block_across_a_midmonth_rate_change()
+    {
+        var owner = Guid.NewGuid(); var unit = await Seed(owner);
+        await using var app = new ErrorApplication(includeProbes: false, connectionString: postgres.ConnectionString);
+        using var client = Client(app, owner);
+        foreach (var tariff in new[] { new { effectiveFrom = "2026-07-01", blockThresholdWh = 1000, firstBlockCentsPerKwh = 200, secondBlockCentsPerKwh = 300 },
+                                       new { effectiveFrom = "2026-07-16", blockThresholdWh = 1000, firstBlockCentsPerKwh = 250, secondBlockCentsPerKwh = 350 } })
+        {
+            using var created = await client.PostAsJsonAsync("/api/v1/tariffs", tariff);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        }
+        using var baseline = await client.PostAsJsonAsync($"/api/v1/units/{unit}/readings", new { date = "2026-07-01", cumulativeWh = 1000 });
+        Assert.Equal(HttpStatusCode.Created, baseline.StatusCode);
+        using var first = await client.PostAsJsonAsync($"/api/v1/units/{unit}/readings", new { date = "2026-07-11", cumulativeWh = 1700 });
+        using var second = await client.PostAsJsonAsync($"/api/v1/units/{unit}/readings", new { date = "2026-07-21", cumulativeWh = 2400 });
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        var firstResult = (await first.Content.ReadFromJsonAsync<ReadingResponse>())!;
+        var secondResult = (await second.Content.ReadFromJsonAsync<ReadingResponse>())!;
+
+        // July 1–10: 700 Wh in the first block at 200 = 140 cents.
+        // July 11–15: 350 Wh. Only 300 Wh of the monthly first block remain:
+        // 300 × 200 / 1,000 + 50 × 300 / 1,000 = 75 cents.
+        // July 16–20: 350 Wh in the second block at 350 = 122.5 cents.
+        // Second interval rounds 197.5 to 198 cents; both charges total 338.
+        Assert.Equal(700, firstResult.UsageWh);
+        Assert.Equal(140, firstResult.AmountCents);
+        Assert.Equal(700, secondResult.UsageWh);
+        Assert.Equal(198, secondResult.AmountCents);
+        await using var db = postgres.CreateDatabase(owner);
+        Assert.Equal(1400, await db.MeterUsageDays.Where(x => x.UnitId == unit).SumAsync(x => x.UsageWh));
+        Assert.Equal(20, await db.MeterUsageDays.CountAsync(x => x.UnitId == unit));
+        Assert.Equal(338, await db.ElectricityCharges.Where(x => x.UnitId == unit).SumAsync(x => x.AmountCents));
+        var journalIds = await db.ElectricityCharges.Where(x => x.UnitId == unit).Select(x => x.JournalId).ToArrayAsync();
+        Assert.Equal(338, await db.JournalEntries.Where(x => journalIds.Contains(x.JournalId) && x.Account == LedgerAccount.TenantReceivable)
+            .SumAsync(x => x.DebitCents));
+    }
+
+    [Fact]
     public async Task Foreign_owner_and_invalid_sequence_cannot_create_or_read_charges()
     {
         var owner = Guid.NewGuid(); var unit = await Seed(owner);
