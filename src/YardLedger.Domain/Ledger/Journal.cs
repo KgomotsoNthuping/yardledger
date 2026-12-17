@@ -8,6 +8,7 @@ public sealed class Journal
     public const string ManualSource = "manual";
     public const string ReversalSource = "reversal";
     public const string RentSource = "rent";
+    public const string ElectricitySource = "electricity";
     private readonly List<JournalEntry> _entries = [];
 
     private Journal() { }
@@ -75,6 +76,15 @@ public sealed class Journal
             [new JournalLine(LedgerAccount.TenantReceivable, amountCents, 0),
              new JournalLine(LedgerAccount.RentalIncome, 0, amountCents)]);
         journal.SourceType = RentSource;
+        return journal;
+    }
+
+    public static Journal CreateElectricity(Guid landlordId, Guid tenantId, Guid sourceId, DateOnly postingDate, long amountCents)
+    {
+        var journal = CreateManual(landlordId, tenantId, sourceId, postingDate,
+            [new JournalLine(LedgerAccount.TenantReceivable, amountCents, 0),
+             new JournalLine(LedgerAccount.ElectricityIncome, 0, amountCents)]);
+        journal.SourceType = ElectricitySource;
         return journal;
     }
 

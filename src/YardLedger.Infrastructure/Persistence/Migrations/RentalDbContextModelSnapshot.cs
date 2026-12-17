@@ -71,6 +71,166 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("YardLedger.Domain.Electricity.ElectricityCharge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<Guid>("CurrentReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("current_reading_id");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("journal_id");
+
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<Guid>("PreviousReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("previous_reading_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<long>("UsageWh")
+                        .HasColumnType("bigint")
+                        .HasColumnName("usage_wh");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LandlordId", "CurrentReadingId")
+                        .IsUnique();
+
+                    b.HasIndex("LandlordId", "JournalId")
+                        .IsUnique();
+
+                    b.HasIndex("LandlordId", "PreviousReadingId");
+
+                    b.HasIndex("LandlordId", "TenantId");
+
+                    b.HasIndex("LandlordId", "UnitId");
+
+                    b.ToTable("electricity_charges", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_electricity_charges_values", "usage_wh > 0 AND amount_cents > 0 AND previous_reading_id <> current_reading_id");
+                        });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.MeterReading", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("CumulativeWh")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cumulative_wh");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("reading_date");
+
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LandlordId", "UnitId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("meter_readings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_meter_readings_values", "reading_date > DATE '0001-01-01' AND cumulative_wh >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.MeterUsageDay", b =>
+                {
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("usage_date");
+
+                    b.Property<Guid>("ChargeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("charge_id");
+
+                    b.Property<long>("UsageWh")
+                        .HasColumnType("bigint")
+                        .HasColumnName("usage_wh");
+
+                    b.HasKey("LandlordId", "UnitId", "Date");
+
+                    b.HasIndex("LandlordId", "ChargeId");
+
+                    b.ToTable("meter_usage_days", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_meter_usage_days_values", "usage_date > DATE '0001-01-01' AND usage_wh >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.Tariff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("BlockThresholdWh")
+                        .HasColumnType("bigint")
+                        .HasColumnName("block_threshold_wh");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<long>("FirstBlockCentsPerKwh")
+                        .HasColumnType("bigint")
+                        .HasColumnName("first_block_cents_per_kwh");
+
+                    b.Property<Guid>("LandlordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("landlord_id");
+
+                    b.Property<long>("SecondBlockCentsPerKwh")
+                        .HasColumnType("bigint")
+                        .HasColumnName("second_block_cents_per_kwh");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LandlordId", "EffectiveFrom")
+                        .IsUnique();
+
+                    b.ToTable("tariffs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_tariffs_values", "effective_from > DATE '0001-01-01' AND block_threshold_wh > 0 AND first_block_cents_per_kwh > 0 AND second_block_cents_per_kwh > 0");
+                        });
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Ledger.Journal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -119,7 +279,7 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_journals_identifiers", "id <> '00000000-0000-0000-0000-000000000000'::uuid AND landlord_id <> '00000000-0000-0000-0000-000000000000'::uuid AND source_id <> '00000000-0000-0000-0000-000000000000'::uuid");
 
-                            t.HasCheckConstraint("ck_journals_source", "(source_type IN ('manual', 'rent') AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
+                            t.HasCheckConstraint("ck_journals_source", "(source_type IN ('manual', 'rent', 'electricity') AND reverses_journal_id IS NULL) OR (source_type = 'reversal' AND reverses_journal_id IS NOT NULL AND source_id = reverses_journal_id AND id <> reverses_journal_id)");
                         });
                 });
 
@@ -347,6 +507,64 @@ namespace YardLedger.Infrastructure.Persistence.Migrations
                     b.HasOne("YardLedger.Domain.Ledger.Journal", null)
                         .WithMany()
                         .HasForeignKey("LandlordId", "JournalId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.ElectricityCharge", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Electricity.MeterReading", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "CurrentReadingId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Ledger.Journal", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "JournalId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Electricity.MeterReading", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "PreviousReadingId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Rentals.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "TenantId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Rentals.RentalUnit", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "UnitId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.MeterReading", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Rentals.RentalUnit", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "UnitId")
+                        .HasPrincipalKey("LandlordId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.MeterUsageDay", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Electricity.ElectricityCharge", null)
+                        .WithMany()
+                        .HasForeignKey("LandlordId", "ChargeId")
                         .HasPrincipalKey("LandlordId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

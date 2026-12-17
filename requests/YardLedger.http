@@ -6,6 +6,8 @@
 @leaseId = 00000000-0000-0000-0000-000000000000
 @sourceId = 11111111-1111-1111-1111-111111111111
 @journalId = 00000000-0000-0000-0000-000000000000
+@tariffId = 00000000-0000-0000-0000-000000000000
+@readingId = 00000000-0000-0000-0000-000000000000
 
 
 ### Public API status
@@ -140,4 +142,52 @@ Content-Type: application/json
 
 ### All-time tenant receivable balance
 GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/receivable-balance
+Authorization: Bearer {{token}}
+
+### Add a tariff effective before the first reading interval
+POST {{baseUrl}}/api/v1/tariffs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "effectiveFrom": "2026-01-01",
+  "blockThresholdWh": 50000,
+  "firstBlockCentsPerKwh": 200,
+  "secondBlockCentsPerKwh": 300
+}
+
+### List tariff versions
+GET {{baseUrl}}/api/v1/tariffs
+Authorization: Bearer {{token}}
+
+### Get tariff version
+GET {{baseUrl}}/api/v1/tariffs/{{tariffId}}
+Authorization: Bearer {{token}}
+
+### Record the first cumulative meter baseline in Wh
+POST {{baseUrl}}/api/v1/units/{{unitId}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "date": "2026-06-21",
+  "cumulativeWh": 1000000
+}
+
+### Record and price the next reading; interval is [previous date, new date)
+POST {{baseUrl}}/api/v1/units/{{unitId}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "date": "2026-07-21",
+  "cumulativeWh": 1180000
+}
+
+### List unit readings
+GET {{baseUrl}}/api/v1/units/{{unitId}}/readings
+Authorization: Bearer {{token}}
+
+### Get a reading and its posted charge
+GET {{baseUrl}}/api/v1/units/{{unitId}}/readings/{{readingId}}
 Authorization: Bearer {{token}}

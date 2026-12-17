@@ -20,6 +20,8 @@ using YardLedger.Api.Middleware;
 using YardLedger.Infrastructure.Persistence;
 using YardLedger.Infrastructure.Billing;
 using YardLedger.Api.Billing;
+using YardLedger.Application.Electricity;
+using YardLedger.Infrastructure.Electricity;
 
 var migrationMode = args.Length == 1 && args[0] == "--migrate";
 var tokenMode = args.Length == 2 && args[0] == "--issue-demo-token";
@@ -34,6 +36,7 @@ builder.Services.AddScoped<ILandlordContext, LandlordContext>();
 builder.Services.AddScoped<IRentalStore, RentalStore>();
 builder.Services.AddScoped<IJournalStore, JournalStore>();
 builder.Services.AddScoped<RentBillingService>();
+builder.Services.AddScoped<IElectricityStore, ElectricityStore>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHostedService<RentBillingWorker>();
 builder.Services.AddOptions<AuthSettings>().BindConfiguration("Auth")
