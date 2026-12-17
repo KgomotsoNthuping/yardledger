@@ -4,6 +4,8 @@
 @unitId = 00000000-0000-0000-0000-000000000000
 @tenantId = 00000000-0000-0000-0000-000000000000
 @leaseId = 00000000-0000-0000-0000-000000000000
+@sourceId = 11111111-1111-1111-1111-111111111111
+@journalId = 00000000-0000-0000-0000-000000000000
 
 
 ### Public API status
@@ -106,4 +108,27 @@ Authorization: Bearer {{token}}
 
 ### Get a lease
 GET {{baseUrl}}/api/v1/leases/{{leaseId}}
+Authorization: Bearer {{token}}
+
+### Post a synthetic manual journal. Reuse sourceId for replay, use a new GUID for a new event.
+POST {{baseUrl}}/api/v1/journals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tenantId": "{{tenantId}}",
+  "sourceId": "{{sourceId}}",
+  "postingDate": "2026-07-01",
+  "lines": [
+    { "account": 1100, "debitCents": 250000, "creditCents": 0 },
+    { "account": 4000, "debitCents": 0, "creditCents": 250000 }
+  ]
+}
+
+### Retrieve a posted journal
+GET {{baseUrl}}/api/v1/journals/{{journalId}}
+Authorization: Bearer {{token}}
+
+### All-time tenant receivable balance
+GET {{baseUrl}}/api/v1/tenants/{{tenantId}}/receivable-balance
 Authorization: Bearer {{token}}

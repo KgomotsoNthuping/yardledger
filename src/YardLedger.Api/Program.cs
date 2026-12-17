@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using System.Text;
 using YardLedger.Api.Authentication;
 using YardLedger.Application.Rentals;
+using YardLedger.Application.Ledger;
+using YardLedger.Infrastructure.Ledger;
 using YardLedger.Infrastructure.Rentals;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
@@ -28,6 +30,7 @@ builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ILandlordContext, LandlordContext>();
 builder.Services.AddScoped<IRentalStore, RentalStore>();
+builder.Services.AddScoped<IJournalStore, JournalStore>();
 builder.Services.AddOptions<AuthSettings>().BindConfiguration("Auth")
     .Validate(settings => Encoding.UTF8.GetByteCount(settings.SigningKey) >= 32,
         "Auth:SigningKey must contain at least 32 UTF-8 bytes.").ValidateOnStart();
