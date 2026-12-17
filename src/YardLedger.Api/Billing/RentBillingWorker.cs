@@ -17,7 +17,7 @@ public sealed class RentBillingWorker(IServiceScopeFactory scopes, TimeProvider 
         while (await timer.WaitForNextTickAsync(stoppingToken)) await RunOnce(stoppingToken);
     }
 
-    private async Task RunOnce(CancellationToken cancellationToken)
+    internal async Task RunOnce(CancellationToken cancellationToken)
     {
         try
         {
