@@ -12,7 +12,7 @@ jobs:
   verify:
     name: Build and test
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,6 +32,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y poppler-utils
           pdftotext -v
+
+      - name: Validate deployment probe helpers
+        run: python3 -B scripts/Test-HostedApiProbe.py
 
       - name: Restore locked dependencies
         run: dotnet restore YardLedger.slnx --locked-mode
@@ -56,3 +59,17 @@ jobs:
           docker compose up --build --detach --wait --wait-timeout 90
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:5180/health/live
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:5180/health/ready
+          docker compose run --rm --no-deps migrate
+          YARDLEDGER_TOKEN="$(docker compose run --rm --no-deps api --issue-demo-token "$(cat /proc/sys/kernel/random/uuid)")"
+          echo "::add-mask::$YARDLEDGER_TOKEN"
+          export YARDLEDGER_TOKEN
+          state="$(mktemp -d)/state.json"
+          probe=(python3 -B scripts/Verify-HostedApi.py --url http://127.0.0.1:5180 --allow-loopback-http --synthetic-only --state "$state")
+          "${probe[@]}" --phase seed
+          for attempt in 1 2; do
+            docker compose restart api
+            curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5180/health/ready
+            "${probe[@]}" --phase verify
+          done
+          unset YARDLEDGER_TOKEN
+          rm -f "$state"

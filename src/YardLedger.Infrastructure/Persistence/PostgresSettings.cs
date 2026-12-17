@@ -9,6 +9,7 @@ public sealed class PostgresSettings
     public string Name { get; set; } = "";
     public string Username { get; set; } = "";
     public string Password { get; set; } = "";
+    public bool RequireTls { get; set; }
 
     public NpgsqlDataSource CreateDataSource()
     {
@@ -19,6 +20,7 @@ public sealed class PostgresSettings
             Database = Name,
             Username = Username,
             Password = Password,
+            SslMode = RequireTls ? SslMode.VerifyFull : SslMode.Prefer,
             Timeout = 3
         };
 
