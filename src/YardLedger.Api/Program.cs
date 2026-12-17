@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
+using YardLedger.Api.Documentation;
 using YardLedger.Api.Errors;
 using YardLedger.Api.Health;
 using YardLedger.Api.Middleware;
@@ -16,6 +19,14 @@ builder.Services.AddControllers();
 builder.Services.AddTransient<ProblemDetailsFactory, ApiProblemDetailsFactory>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+    options.ShouldInclude = description =>
+        description.RelativePath?.StartsWith("api/v1/", StringComparison.OrdinalIgnoreCase) == true;
+    options.AddSchemaTransformer<ProblemSchemaTransformer>();
+    options.AddDocumentTransformer<ApiDocumentTransformer>();
+});
 
 builder.Services.AddOptions<PostgresSettings>()
     .BindConfiguration("Database")
@@ -48,6 +59,11 @@ app.UseStatusCodePages(async statusContext =>
 });
 
 app.MapControllers();
+app.MapOpenApi("/openapi/{documentName:regex(^v1$)}.json");
+app.MapScalarApiReference(options => options
+    .WithTitle("YardLedger API")
+    .WithOpenApiRoutePattern("/openapi/{documentName}.json")
+    .DisableTelemetry());
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {

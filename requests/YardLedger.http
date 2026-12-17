@@ -1,0 +1,27 @@
+@baseUrl = http://127.0.0.1:5180
+
+### Public API status
+GET {{baseUrl}}/api/v1/status
+Accept: application/json
+
+### OpenAPI v1 document
+GET {{baseUrl}}/openapi/v1.json
+Accept: application/json
+
+### Scalar reference
+GET {{baseUrl}}/scalar/v1
+Accept: text/html
+
+### Process liveness
+GET {{baseUrl}}/health/live
+
+### PostgreSQL readiness
+GET {{baseUrl}}/health/ready
+
+### Missing resource and correlation identifier
+GET {{baseUrl}}/api/v1/missing
+Accept: application/problem+json
+
+### Unsupported HTTP method
+POST {{baseUrl}}/api/v1/status
+Accept: application/problem+json

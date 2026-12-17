@@ -56,3 +56,5 @@ Run the README's locked restore, Release build and test commands from the soluti
 ```powershell
 curl.exe -i http://127.0.0.1:5180/api/v1/missing
 ```
+
+Expect HTTP 404, `application/problem+json`, a correlation header and the same identifier in the body. The [OpenAPI contract and Scalar reference](openapi.md) include the correlation response header and error schema. Keep the privacy and health tests passing as real DTOs and business routes are added.

@@ -14,4 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/YardLedger.Api/YardLedger.Api.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../openapi/v1.json" Link="openapi/v1.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
