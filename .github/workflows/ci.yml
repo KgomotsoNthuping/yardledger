@@ -71,7 +71,15 @@ jobs:
           "${probe[@]}" --phase seed
           for attempt in 1 2; do
             docker compose restart api
-            curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5180/health/ready
+            curl --fail --silent --show-error \
+              --retry 15 \
+              --retry-all-errors \
+              --retry-connrefused \
+              --retry-delay 2 \
+              --retry-max-time 60 \
+              --connect-timeout 5 \
+              --max-time 10 \
+              http://127.0.0.1:5180/health/ready
             "${probe[@]}" --phase verify
           done
           unset YARDLEDGER_TOKEN
