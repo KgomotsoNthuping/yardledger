@@ -19,6 +19,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check clean source and direct package locks
+        run: python3 -B scripts/Test-ReleasePreflight.py
+
       - name: Install the pinned .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
